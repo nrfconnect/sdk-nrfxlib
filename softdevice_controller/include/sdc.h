@@ -216,6 +216,12 @@ extern "C" {
  */
 #define SDC_MEM_LE_POWER_CONTROL(num_links) ((num_links) > 0 ? (13 + (num_links) * 123) : 0)
 
+/** @brief Maximum memory required when supporting the extensions to LE Power Control.
+ *
+ * @param[in] num_links Total number of peripheral and central links supported.
+ */
+#define SDC_MEM_LE_POWER_CONTROL_EXT(num_links) ((num_links) > 0 ? (12 + (num_links) * 16) : 0)
+
 /** @brief Maximum memory required when supporting subrating.
  *
  * @param[in] num_links Total number of peripheral and central links supported.
@@ -815,6 +821,9 @@ typedef union
      *  controller when supporting decision-based advertising filtering while scanning.
      *
      *  The Core Specification requires the Controller to support at least 8 tests.
+     *  At most 5 of the tests can be on the Resolvable Tag. The
+     *  HCI_LE_Set_Decision_Instructions command returns Unsupported Feature or Parameter Value
+     *  when given more.
      *
      *  Default: @ref SDC_DEFAULT_SCAN_DECISION_INSTRUCTIONS_COUNT.
      */
@@ -1297,6 +1306,20 @@ void sdc_support_le_power_control_central(void);
  *       it is called at the right time.
  */
 void sdc_support_le_power_control_peripheral(void);
+
+/** @brief Support the extensions to LE Power Control
+ *
+ * After this API is called, the controller will support the vendor-specific HCI command
+ * @ref sdc_hci_cmd_vs_power_control_ext_command() and its sub-commands.
+ *
+ * @note The application is required to call @ref sdc_support_le_power_control_central() or
+ *       @ref sdc_support_le_power_control_peripheral() as well.
+ *
+ * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
+ *       Use @ref sdc_support_helper() with this function to make sure
+ *       it is called at the right time.
+ */
+void sdc_support_le_power_control_ext(void);
 
 /** @brief Support LE Path Loss Monitoring
  *

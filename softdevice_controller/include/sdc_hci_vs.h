@@ -125,6 +125,8 @@ enum sdc_hci_opcode_vs
     SDC_HCI_OPCODE_CMD_VS_TRANSMITTER_CARRIER_TEST = 0xfd23,
     /** @brief See @ref sdc_hci_cmd_vs_channel_reporting_enable(). */
     SDC_HCI_OPCODE_CMD_VS_CHANNEL_REPORTING_ENABLE = 0xfd24,
+    /** @brief See @ref sdc_hci_cmd_vs_power_control_ext_command(). */
+    SDC_HCI_OPCODE_CMD_VS_POWER_CONTROL_EXT_COMMAND = 0xfd25,
 };
 
 /** @brief VS subevent Code values. */
@@ -174,6 +176,13 @@ enum sdc_hci_vs_peripheral_latency_mode
     SDC_HCI_VS_PERIPHERAL_LATENCY_MODE_DISABLE = 0x01,
     /** @brief Peripheral latency wait for ack. */
     SDC_HCI_VS_PERIPHERAL_LATENCY_MODE_WAIT_FOR_ACK = 0x02,
+};
+
+/** @brief Command sub-opcode for the LE Power Control extension commands. */
+enum sdc_hci_vs_power_control_ext_command_opcode
+{
+    /** @brief Set LE Power Control Request procedure parameters for a connection. */
+    SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_SET_CONN_REQUEST_PARAMS = 0x00,
 };
 
 /** @brief Set Event Start Task Handle Type. */
@@ -237,6 +246,13 @@ typedef struct __PACKED __ALIGN(1)
     /** @brief Command sub-opcode. @ref sdc_hci_vs_dtm_command_opcode. */
     uint8_t sub_opcode;
 } sdc_hci_vs_dtm_command_header_t;
+
+/** @brief VS LE Power Control extension HCI Command Header. */
+typedef struct __PACKED __ALIGN(1)
+{
+    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
+    uint8_t sub_opcode;
+} sdc_hci_vs_power_control_ext_command_header_t;
 
 /** @brief Zephyr Static Address type. */
 typedef struct __PACKED __ALIGN(1)
@@ -554,7 +570,50 @@ typedef struct __PACKED __ALIGN(1)
     int8_t selected_tx_power;
 } sdc_hci_cmd_vs_zephyr_read_tx_power_return_t;
 
-/** @brief DTM Test End with Transmitted Packet Count command parameter(s). */
+/** @brief DTM Transmitter carrier frequency test command parameter(s).
+ *
+ * This command extends Bluetooth DTM commands.
+ * This command is used to start a test where the IUT generates an unmodulated constant carrier
+ * wave.
+ * The Controller shall transmit at the power level indicated by the TX_Power_Level parameter.
+ *
+ * The TX_Channel specifies the RF channel to be used by the transmitter.
+ *
+ * The TX_Power_Level parameter specifies the transmit power level to be used by
+ * the transmitter. If the parameter is set to a value other than 0x7E or 0x7F, then the
+ * Controller shall make the requested change or shall make the nearest change that it is
+ * capable of doing.
+ * TX_Power_Level is a signed integer value in dBm.
+ * 0x7E sets transmitter to minimum transmit power level.
+ * 0x7F sets transmitter to maximum transmit power level.
+ *
+ * HCI LE Test End command should be used to stop the transmitter carrier frequency test.
+ *
+ * Event(s) generated (unless masked away):
+ * When the HCI_LE_Transmitter_Test command has completed, an
+ * HCI_Command_Complete event shall be generated.
+ */
+typedef struct __PACKED __ALIGN(1)
+{
+    sdc_hci_vs_dtm_command_header_t header;
+    uint8_t tx_channel;
+    int8_t tx_power_level;
+} sdc_hci_cmd_vs_dtm_transmitter_carrier_test_t;
+
+/** @brief DTM Test End with Transmitted Packet Count command parameter(s).
+ *
+ * This vendor specific command is used to stop any test which is in progress. The Num_Packets is an
+ * unsigned number and contains the number of received packets if a receiver test is in progress,
+ * or the number of transmitted packets if a transmitter test is in progress.
+ *
+ * It is functionally identical to the LE Test End command, except that it will return the number of
+ * transmitted packets if a transmitter test is in progress, whereas the LE Test End command returns
+ * 0x0000 in this case.
+ *
+ * Event(s) generated (unless masked away):
+ *
+ * When the command has completed, an HCI_Command_Complete event shall be generated.
+ */
 typedef struct __PACKED __ALIGN(1)
 {
     sdc_hci_vs_dtm_command_header_t header;
@@ -565,14 +624,6 @@ typedef struct __PACKED __ALIGN(1)
 {
     uint16_t num_packets;
 } sdc_hci_cmd_vs_dtm_test_end_return_t;
-
-/** @brief DTM Transmitter carrier frequency test command parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    sdc_hci_vs_dtm_command_header_t header;
-    uint8_t tx_channel;
-    int8_t tx_power_level;
-} sdc_hci_cmd_vs_dtm_transmitter_carrier_test_t;
 
 /** @brief Set Low Latency Packet Mode command parameter(s). */
 typedef struct __PACKED __ALIGN(1)
@@ -916,16 +967,90 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t max_delay;
 } sdc_hci_cmd_vs_channel_reporting_enable_t;
 
+/** @brief Set LE Power Control Request procedure parameters for a connection command parameter(s).
+ *
+ * This command sets the parameters used in LE Power Control Request
+ * procedure by the Link Layer for a single connection.
+ *
+ * The parameters are the same as for @ref sdc_hci_cmd_vs_set_power_control_request_params,
+ * which keeps setting them for the other connections. They are discarded when the
+ * connection is terminated.
+ *
+ * In order to use this command, @ref sdc_support_le_power_control_ext must be called.
+ * Otherwise, the controller returns the Command Disallowed error.
+ *
+ * Event(s) generated (unless masked away):
+ *
+ * When the command has completed, an HCI_Command_Complete event shall be generated.
+ */
+typedef struct __PACKED __ALIGN(1)
+{
+    sdc_hci_vs_power_control_ext_command_header_t header;
+    /** @brief Connection handle of the connection to set the parameters for. */
+    uint16_t conn_handle;
+    /** @brief Enable or Disable controller initiated autonomous LE Power Control Request procedure.
+     */
+    uint8_t auto_enable;
+    /** @brief Enable or Disable received APR handling in controller during LE Power Control Request
+     *         procedure.
+     */
+    uint8_t apr_enable;
+    /** @brief The valid range is [0, 4095]. */
+    uint16_t beta;
+    /** @brief The lower limit of the RSSI golden range. The RSSI golden range is explained in Core
+     *         Specification, Vol 6, Part B, Section 5.1.17.1.
+     */
+    int8_t lower_limit;
+    /** @brief The upper limit of the RSSI golden range. */
+    int8_t upper_limit;
+    /** @brief Target RSSI level in dBm units when the average RSSI level is less than the lower
+     *         limit of RSSI Golden range.
+     */
+    int8_t lower_target_rssi;
+    /** @brief Target RSSI level in dBm units when the average RSSI level is greater than the upper
+     *         limit of RSSI Golden range.
+     */
+    int8_t upper_target_rssi;
+    /** @brief Duration in milliseconds to wait before initiating a new LE Power Control Request
+     *         procedure by the controller. 0 milliseconds value is an invalid value.
+     */
+    uint16_t wait_period_ms;
+    /** @brief Margin between APR value received from peer in LL_POWER_CONTROL_RSP PDU and actual
+     *         reduction in Transmit power that is applied locally. The applied decrease in local
+     *         Transmit power will be (received_apr - apr_margin) if received_apr > apr_margin,
+     *         otherwise no change.
+     */
+    uint8_t apr_margin;
+} sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_t;
+
+/** @brief Set LE Power Control Request procedure parameters for a connection return parameter(s).
+ */
+typedef struct __PACKED __ALIGN(1)
+{
+    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
+    uint8_t sub_opcode;
+} sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_return_t;
+
 /** @brief VS Hidden Vs Dtm Command command parameter(s). */
 typedef struct __PACKED __ALIGN(1)
 {
     /** @brief Command parameters (union of all sub-command parameter structs). */
     union __PACKED __ALIGN(1) {
         sdc_hci_vs_dtm_command_header_t header;
-        sdc_hci_cmd_vs_dtm_test_end_t test_end;
         sdc_hci_cmd_vs_dtm_transmitter_carrier_test_t transmitter_carrier_test;
+        sdc_hci_cmd_vs_dtm_test_end_t test_end;
     } command_parameters;
 } sdc_hci_cmd_vs_dtm_command_t;
+
+/** @brief VS Hidden Vs Power Control Ext Command command parameter(s). */
+typedef struct __PACKED __ALIGN(1)
+{
+    /** @brief Command parameters (union of all sub-command parameter structs). */
+    union __PACKED __ALIGN(1) {
+        sdc_hci_vs_power_control_ext_command_header_t header;
+        sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_t set_conn_request_params;
+    } command_parameters;
+} sdc_hci_cmd_vs_power_control_ext_command_t;
 
 /** @} end of HCI_COMMAND_PARAMETERS */
 
@@ -1480,7 +1605,8 @@ uint8_t sdc_hci_cmd_vs_qos_channel_survey_enable(const sdc_hci_cmd_vs_qos_channe
  * APR value received from the peer in LL_POWER_CONTROL_RSP and the apr_margin parameter.
  *
  * When this command is issued, the controller stores the parameters and
- * uses them for the subsequent LE Power Control Request procedures across all the connections.
+ * uses them for the subsequent LE Power Control Request procedures across all the connections,
+ * except those whose parameters have been set with @ref sdc_hci_cmd_vs_power_control_ext_command.
  *
  * After HCI Reset, all parameters are set to the default values.
  *
@@ -2116,6 +2242,19 @@ __deprecated uint8_t sdc_hci_cmd_vs_transmitter_carrier_test(const sdc_hci_cmd_v
  *         See Vol 2, Part D, Error for a list of error codes and descriptions.
  */
 uint8_t sdc_hci_cmd_vs_channel_reporting_enable(const sdc_hci_cmd_vs_channel_reporting_enable_t * p_params);
+
+/** @brief Vs Power Control Ext Command. 
+ *
+ * @param[in]  p_params Input parameters (typed union of sub-commands).
+ * @param[out] p_return Extra return parameters.
+ * @param[out] p_return_length_out Length of the return parameters.
+ *
+ * @retval 0 if success.
+ * @return Returns value between 0x01-0xFF in case of error.
+ *         See Vol 2, Part D, Error for a list of error codes and descriptions.
+ */
+uint8_t sdc_hci_cmd_vs_power_control_ext_command(const sdc_hci_cmd_vs_power_control_ext_command_t * p_params,
+                    void * p_return, uint8_t * p_return_length_out);
 
 /** @} end of HCI_VS_API */
 

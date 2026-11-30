@@ -16,6 +16,10 @@ Added
 =====
 
 * Production support for the nRF54LS05A, nRF54LS05B Series (DRGN-27483) and nRF54LV10A Series (DRGN-28737).
+* :ref:`Experimental <nrf:software_maturity>` vendor-specific HCI command Power Control Ext Command, a command group for extensions to LE Power Control.
+  See :c:func:`sdc_hci_cmd_vs_power_control_ext_command` and :c:func:`sdc_support_le_power_control_ext`. (DRGN-30316)
+* :ref:`Experimental <nrf:software_maturity>` HCI VS Power Control Ext sub-command Set Conn Request Params.
+  See :c:func:`sdc_hci_cmd_vs_power_control_ext_command`, parameters :c:type:`sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_t` and sub-opcode :c:enumerator:`SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_SET_CONN_REQUEST_PARAMS`. (DRGN-30316)
 * The vendor-specific HCI command DTM Command, a command group for all vendor-specific DTM operations.
   See :c:func:`sdc_hci_cmd_vs_dtm_command`. (DRGN-28862)
 * The HCI VS DTM sub-command Test End.
