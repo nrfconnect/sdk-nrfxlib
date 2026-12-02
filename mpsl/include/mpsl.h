@@ -194,7 +194,7 @@ void mpsl_calibration_timer_handle(void);
 /**
  * @defgroup mpsl_low_latency_callbacks MPSL low-latency callbacks
  *
- * Application-implemented callbacks invoked by MPSL on nRF54L Series devices.
+ * Application-implemented callbacks invoked by MPSL on nRF54L and nRF71 Series devices.
  * Use @ref mpsl_low_latency_acquire_callback before time-critical MPSL work
  * (for example around radio activity) and @ref mpsl_low_latency_release_callback
  * when that work is finished so the platform can relax NVM latency and related
