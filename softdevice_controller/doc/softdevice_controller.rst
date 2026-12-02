@@ -51,7 +51,7 @@ For the nRF54H Series:
 * ``DPPIC030`` channels ``1`` and ``3``
 * ``PPIB030`` channels from ``0`` to ``3``
 
-For the nRF54L Series:
+For the nRF54L and nRF71 Series:
 
 * ``CCM00``
 * ``AAR00``

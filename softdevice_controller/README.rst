@@ -7,7 +7,7 @@ The |controller| is an RTOS-agnostic library built for the Nordic Semiconductor 
 The library utilizes services provided by the :ref:`mpsl`.
 
 The |controller| is distributed in different variants containing different features.
-The libraries are available as soft-float, softfp-float, and hard-float builds for the nRF52, nRF54H and nRF54L Series, and as a soft-float build for the nRF53 Series.
+The libraries are available as soft-float, softfp-float, and hard-float builds for the nRF52, nRF54H, nRF54L, and nRF71 Series, and as a soft-float build for the nRF53 Series.
 
 |BLE| feature support:
 
@@ -93,7 +93,7 @@ The libraries are available as soft-float, softfp-float, and hard-float builds f
    * For the Channel Classification feature, the support is experimental.
    * For the Decision Based Advertising Filtering feature, the support is experimental.
    * For the Isochronous Channels features, nRF52820 and nRF52833 are the nRF52 Series devices that support encrypting and decrypting the Isochronous Channels packets.
-   * For the nRF54L Series devices, the SoftDevice Controller in non-secure mode is experimental.
+   * For the nRF54L and nRF71 Series devices, the SoftDevice Controller in non-secure mode is experimental.
    * Channel Sounding is not supported on the nRF52 and nRF53 Series devices.
    * For the Unified Test Protocol feature, the support is experimental.
    * For the Shorter Connection Intervals feature:
@@ -105,6 +105,7 @@ The libraries are available as soft-float, softfp-float, and hard-float builds f
        * nRF53 Series: 750 μs
        * nRF54L Series: 625 μs
        * nRF54H Series: 750 μs
+       * nRF71 Series: 625 μs
 
      * If the minimum connection event length mode is enabled using :c:func:`sdc_hci_cmd_vs_min_conn_event_length_mode_enable`, the minimum supported connection intervals are as follows:
 
@@ -112,6 +113,7 @@ The libraries are available as soft-float, softfp-float, and hard-float builds f
        * nRF53 Series: 625 μs
        * nRF54L Series: 500 μs
        * nRF54H Series: 625 μs
+       * nRF71 Series: 500 μs
 
 .. _sdc_proprietary_feature_support:
 
@@ -146,6 +148,7 @@ Proprietary feature support:
    doc/scheduling
    doc/isochronous_channels
    doc/channel_sounding
+   doc/rfphy_test
    limitations
    CHANGELOG
    doc/api

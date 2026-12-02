@@ -144,6 +144,8 @@ enum sdc_hci_subevent_vs
     SDC_HCI_SUBEVENT_VS_CHANNEL_CLASSIFICATION_REPORT = 0x87,
     /** @brief See @ref sdc_hci_subevent_vs_channel_reporting_enable_complete_t. */
     SDC_HCI_SUBEVENT_VS_CHANNEL_REPORTING_ENABLE_COMPLETE = 0x88,
+    /** @brief See @ref sdc_hci_subevent_vs_power_control_rsp_report_t. */
+    SDC_HCI_SUBEVENT_VS_POWER_CONTROL_RSP_REPORT = 0x89,
 };
 
 /** @brief CS Parameter Set types. */
@@ -183,6 +185,10 @@ enum sdc_hci_vs_power_control_ext_command_opcode
 {
     /** @brief Set LE Power Control Request procedure parameters for a connection. */
     SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_SET_CONN_REQUEST_PARAMS = 0x00,
+    /** @brief Set TX power bounds for a connection. */
+    SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_SET_CONN_TX_POWER_BOUNDS = 0x01,
+    /** @brief Power Control Response Report enable. */
+    SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_RSP_REPORT_ENABLE = 0x02,
 };
 
 /** @brief Set Event Start Task Handle Type. */
@@ -448,6 +454,62 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t status;
     uint16_t conn_handle;
 } sdc_hci_subevent_vs_channel_reporting_enable_complete_t;
+
+/** @brief Power Control Response Report Event.
+ *
+ * The HCI_VS_power_control_rsp_report event reports the content of LL_POWER_CONTROL_RSP for an
+ * LE Power Control Request procedure that the host initiated, including the Acceptable Power
+ * Reduction (APR) and the minimum and maximum power flags.
+ *
+ * The controller generates one event when a procedure that the host initiated with
+ * @ref sdc_hci_cmd_vs_write_remote_tx_power or @ref sdc_hci_cmd_le_read_remote_transmit_power_level
+ * completes, also when the peer rejected the request or does not support the procedure.
+ *
+ * The controller only generates HCI_VS_power_control_rsp_report events
+ * if instructed to do so using the RSP_REPORT_ENABLE sub-command of
+ * @ref sdc_hci_cmd_vs_power_control_ext_command.
+ *
+ * If the event is not pulled before the next procedure on the same connection completes,
+ * it is overwritten.
+ */
+typedef struct __PACKED __ALIGN(1)
+{
+    /** @brief 0 if the peer responded with LL_POWER_CONTROL_RSP. Otherwise, the error code with
+     *         which the request failed, for example the reject reason from the peer, or Unsupported
+     *         Remote Feature if the peer does not support the procedure. The remaining parameters,
+     *         except for conn_handle, phy and requested_delta, are not valid if status is not 0.
+     */
+    uint8_t status;
+    /** @brief Connection handle of the connection the procedure was initiated on. */
+    uint16_t conn_handle;
+    /** @brief PHY bit number i.e. [1M, 2M, s8, s2] == [1, 2, 3, 4]. */
+    uint8_t phy;
+    /** @brief The adjustment, in dB, that the host requested the peer to apply to its TX power. 0
+     *         if the procedure was initiated with @ref
+     *         sdc_hci_cmd_le_read_remote_transmit_power_level.
+     */
+    int8_t requested_delta;
+    /** @brief The adjustment, in dB, that the peer applied to its TX power, from the Delta field in
+     *         LL_POWER_CONTROL_RSP. This can differ from requested_delta, for example if the peer
+     *         has reached its minimum or maximum power.
+     */
+    int8_t accepted_delta;
+    /** @brief The TX power of the peer in dBm after the adjustment, from the TxPower field in
+     *         LL_POWER_CONTROL_RSP. 126 means that the peer does not manage its TX power, and 127
+     *         means that it is not available.
+     */
+    int8_t peer_tx_power;
+    /** @brief The minimum and maximum power flags from LL_POWER_CONTROL_RSP. Bit 0 is set if the
+     *         peer's TX power is at its minimum. Bit 1 is set if the peer's TX power is at its
+     *         maximum.
+     */
+    uint8_t flags;
+    /** @brief The Acceptable Power Reduction (APR) from LL_POWER_CONTROL_RSP, in dB. It is how much
+     *         more the receiving device may reduce its TX power. 255 means that the peer could not
+     *         determine it.
+     */
+    uint8_t apr;
+} sdc_hci_subevent_vs_power_control_rsp_report_t;
 
 /** @} end of HCI_EVENTS */
 
@@ -1031,6 +1093,82 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t sub_opcode;
 } sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_return_t;
 
+/** @brief Set TX power bounds for a connection command parameter(s).
+ *
+ * This command sets the lowest and highest local TX power of a single connection.
+ *
+ * The bounds limit the changes of the local TX power that the peer requests with
+ * LL_POWER_CONTROL_REQ, and the changes caused by the APR received from the peer.
+ * A requested TX power that is not available is rounded towards the bound, not beyond it.
+ * The bounds do not pull a TX power that is outside them back within them. If the TX power is
+ * above the upper bound, a request for more power is ignored, and a request for less power is
+ * applied. Below the lower bound, it is the other way around.
+ * The bounds do not limit the TX power that the host sets, and do not change the TX power when
+ * the command is issued.
+ *
+ * The minimum and maximum power flags in LL_POWER_CONTROL_RSP and LL_POWER_CHANGE_IND report the
+ * bounds. They are updated when this command is issued, without sending LL_POWER_CHANGE_IND.
+ *
+ * The values are in dBm and include the RF path compensation, like the TX power reported to the
+ * host. To remove the bounds, set min_tx_power to -127 and max_tx_power to 127.
+ * The bounds apply to all PHYs of the connection and are discarded when it is terminated.
+ *
+ * If no supported TX power level is within the bounds, the controller returns the error code
+ * Unsupported Feature or Parameter Value (0x11).
+ *
+ * In order to use this command, @ref sdc_support_le_power_control_ext must be called.
+ * Otherwise, the controller returns the Command Disallowed error.
+ *
+ * Event(s) generated (unless masked away):
+ *
+ * When the command has completed, an HCI_Command_Complete event shall be generated.
+ */
+typedef struct __PACKED __ALIGN(1)
+{
+    sdc_hci_vs_power_control_ext_command_header_t header;
+    /** @brief Connection handle of the connection to set the bounds for. */
+    uint16_t conn_handle;
+    /** @brief Lowest TX power in dBm. Must not be greater than max_tx_power. */
+    int8_t min_tx_power;
+    /** @brief Highest TX power in dBm. */
+    int8_t max_tx_power;
+} sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_t;
+
+/** @brief Set TX power bounds for a connection return parameter(s). */
+typedef struct __PACKED __ALIGN(1)
+{
+    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
+    uint8_t sub_opcode;
+} sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_return_t;
+
+/** @brief Power Control Response Report enable command parameter(s).
+ *
+ * This vendor specific command is used to enable or disable generation of
+ * VS_Power_Control_Rsp_Report events. See @ref sdc_hci_subevent_vs_power_control_rsp_report_t.
+ *
+ * After HCI Reset, this feature is disabled.
+ *
+ * In order to use this command, @ref sdc_support_le_power_control_ext must be called.
+ * Otherwise, the controller returns the Command Disallowed error.
+ *
+ * Event(s) generated (unless masked away):
+ *
+ * When the command has completed, an HCI_Command_Complete event shall be generated.
+ */
+typedef struct __PACKED __ALIGN(1)
+{
+    sdc_hci_vs_power_control_ext_command_header_t header;
+    /** @brief Set to 1 to enable, 0 to disable, all other values are RFU. */
+    uint8_t enable;
+} sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_t;
+
+/** @brief Power Control Response Report enable return parameter(s). */
+typedef struct __PACKED __ALIGN(1)
+{
+    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
+    uint8_t sub_opcode;
+} sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_return_t;
+
 /** @brief VS Hidden Vs Dtm Command command parameter(s). */
 typedef struct __PACKED __ALIGN(1)
 {
@@ -1049,6 +1187,8 @@ typedef struct __PACKED __ALIGN(1)
     union __PACKED __ALIGN(1) {
         sdc_hci_vs_power_control_ext_command_header_t header;
         sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_t set_conn_request_params;
+        sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_t set_conn_tx_power_bounds;
+        sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_t rsp_report_enable;
     } command_parameters;
 } sdc_hci_cmd_vs_power_control_ext_command_t;
 
