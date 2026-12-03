@@ -30,6 +30,8 @@ Changes
 Bug fixes
 =========
 
+* Fixed an issue where an HFCLK request made using :c:func:`mpsl_clock_hfclk_src_request` after :c:func:`mpsl_uninit` never completed.
+  The HFXO was left running, causing increased power consumption. (DRGN-30167)
 * Fixed a rare issue on the nRF54L Series where MPSL could assert with IDs ``0x28ed`` and ``0x274e`` when the HFXO required manual tuning.
   This could occur, with a very low probability, when ``NRF_CLOCK`` ``EVENTS_XOTUNERROR`` or ``EVENTS_XOTUNEFAILURE`` was triggered while radio events were scheduled. (DRGN-29773)
 
