@@ -220,7 +220,7 @@ extern "C" {
  *
  * @param[in] num_links Total number of peripheral and central links supported.
  */
-#define SDC_MEM_LE_POWER_CONTROL_EXT(num_links) ((num_links) > 0 ? (12 + (num_links) * 16) : 0)
+#define SDC_MEM_LE_POWER_CONTROL_EXT(num_links) ((num_links) > 0 ? (12 + (num_links) * 36) : 0)
 
 /** @brief Maximum memory required when supporting subrating.
  *

@@ -110,7 +110,7 @@ static const mpsl_log_msg_entry_t sdc_log_msgs[] = {
 	{ 0x011bu, 1, "CS test: subevent_len %u < 1250, too short" },
 #endif
 #if SDC_LOG_PRINT_LEVEL >= 1
-	{ 0x011cu, 1, "CS test: subevent_interval %u (x625us) < subevent_len %u" },
+	{ 0x011cu, 1, "CS test: subevent_interval %u (x625us) < subevent_len %u + T_MES" },
 #endif
 #if SDC_LOG_PRINT_LEVEL >= 1
 	{ 0x011du, 1, "CS test: max_num_subevents %u invalid" },
