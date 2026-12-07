@@ -13,8 +13,8 @@
  *
  * The SoftDevice Controller HCI APIs are used to send HCI commands/data and receive
  * events/data to and from the SoftDevice Controller.
- * The HCI packet format is described in the Bluetooth Core Specification,
- * i.e. in Core Spec Vol 4, Part E.
+ * The HCI packet format is described in Core Spec Vol 4, Part E,
+ * Section 5 HCI data formats.
  * All APIs in this header file are expected to be called from the
  * same execution priority as @ref mpsl_low_priority_process.
  * Not doing so will lead to undefined behavior.
@@ -93,7 +93,7 @@ typedef enum
 /** @brief Send an HCI data packet to the SoftDevice Controller.
  *
  * @param[in] p_data_in  HCI ACL Data packet. The format is described in the
- *                       Bluetooth Core Specification, Vol 4, Part E, 5.4.2 HCI ACL Data packets
+ *                       Bluetooth Core Spec Vol 4, Part E, Section 5.4.2 HCI ACL Data packets
  *
  * @retval 0              Success
  * @retval -NRF_EINVAL    Invalid input
@@ -106,7 +106,7 @@ int32_t sdc_hci_data_put(uint8_t const * p_data_in);
  * further processed.
  *
  * @param[in] p_data_in  HCI ISO Data packet. The format is described in the
- *                       Bluetooth Core Specification, Vol 4, Part E, 5.4.5 HCI ISO Data packets
+ *                       Bluetooth Core Spec Vol 4, Part E, Section 5.4.5 HCI ISO Data packets
  *
  * @retval 0              Success
  * @retval -NRF_EINVAL    Invalid input
