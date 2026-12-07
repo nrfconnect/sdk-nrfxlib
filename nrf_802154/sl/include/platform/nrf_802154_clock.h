@@ -35,7 +35,7 @@
 /**
  * @brief This module defines the Clock Abstraction Layer for the 802.15.4 driver.
  *
- * Clock Abstraction Layer can be used by other modules to start and stop nRF52840 clocks.
+ * Clock Abstraction Layer can be used by other modules to start and stop SoC clocks.
  *
  * It is used by the Radio Scheduler (RSCH) to start the HF clock when entering continuous mode
  * and to stop the HF clock after exiting the continuous mode.

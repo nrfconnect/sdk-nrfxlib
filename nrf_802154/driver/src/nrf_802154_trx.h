@@ -223,12 +223,19 @@ void nrf_802154_trx_cca_configuration_update(void);
  *                  responsibility to prepare the stimulation of this (D)PPI.
  * @param[in] notifications_mask Selects additional notifications generated during a frame reception.
  *                  It is bitwise combination of @ref nrf_802154_trx_receive_notifications_t values.
- * @param[in] p_ack_tx_power ACK transmit power split to pre-stage before RX.
  */
-void nrf_802154_trx_receive_frame(uint8_t                                 bcc,
-                                  nrf_802154_trx_ramp_up_trigger_mode_t   rampup_trigg_mode,
-                                  nrf_802154_trx_receive_notifications_t  notifications_mask,
-                                  const nrf_802154_fal_tx_power_split_t * p_ack_tx_power);
+void nrf_802154_trx_receive_frame(uint8_t                                bcc,
+                                  nrf_802154_trx_ramp_up_trigger_mode_t  rampup_trigg_mode,
+                                  nrf_802154_trx_receive_notifications_t notifications_mask);
+
+/**
+ * @brief Prepare TX power for an ACK transmission.
+ *
+ * This function writes the RADIO TXPOWER register and configures FEM PA power control.
+ *
+ * @param[in] p_ack_tx_power ACK transmit power split to prepare.
+ */
+void nrf_802154_trx_ack_tx_power_set(const nrf_802154_fal_tx_power_split_t * p_ack_tx_power);
 
 /**@brief Puts the trx module into receive ACK mode.
  *
@@ -384,6 +391,9 @@ void nrf_802154_trx_transmit_frame(const void                            * p_tra
  *
  * @note This function may be called from @ref nrf_802154_trx_receive_frame_received handler only.
  *       This is because in this condition only the TIMER peripheral is running and allows timed transmission.
+ *
+ * @note This function must be preceded by a call to @ref nrf_802154_trx_ack_tx_power_set.
+ *       This is because @ref nrf_802154_trx_ack_tx_power_set prepares power settings used by this function.
  *
  * @param[in] p_transmit_buffer     Pointer to a buffer containing ACK frame to be transmitted.
  *                                  Caller is responsible for preparing an ACK frame according to the 802.15.4 protocol.

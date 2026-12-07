@@ -6,7 +6,7 @@
 
 function(nrf_802154_zephyr_add_platform_glue platform_dir)
   if(CONFIG_NRF_802154_SL)
-    if(CONFIG_SOC_COMPATIBLE_NRF52X OR CONFIG_SOC_COMPATIBLE_NRF53X)
+    if(CONFIG_SOC_COMPATIBLE_NRF53X)
       target_sources(nrf-802154-platform
         PRIVATE
           ${platform_dir}/nrf_802154_hp_timer.c

@@ -54,9 +54,6 @@ typedef struct
     /**
      * @brief Actual handle to use when configuring hardware.
      *
-     * On nRF52 series, this field represents an address of a hardware event
-     * that can be written to a PPI register.
-     *
      * On nRF53 series, this field depending on @c shared might either represent
      * an address of a hardware event that should publish to a DPPI channel,
      * or a number of a DPPI channel that the hardware event of interest

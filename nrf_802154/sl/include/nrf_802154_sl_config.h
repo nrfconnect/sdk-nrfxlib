@@ -74,11 +74,7 @@
  * Configures if antenna diversity is to be enabled.
  */
 #ifndef NRF_802154_SL_ANT_DIV_ENABLED
-#if defined(PPI_PRESENT)
-#define NRF_802154_SL_ANT_DIV_ENABLED 1
-#else
 #define NRF_802154_SL_ANT_DIV_ENABLED 0
-#endif
 #endif
 
 #endif // NRF_802154_SL_CONFIG_H__

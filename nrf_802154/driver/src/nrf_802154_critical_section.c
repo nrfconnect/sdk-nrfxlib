@@ -257,7 +257,7 @@ uint32_t nrf_802154_critical_section_active_vector_priority_get(void)
     uint32_t active_priority;
 
 #if defined(CONFIG_SOC_SERIES_BSIM_NRFXX)
-    /* The nRF52_bsim does not implement the SCB. Use its APIs to get the
+    /* The bsim does not implement the SCB. Use its APIs to get the
      * currently running ISR instead */
     int irq_number = posix_get_current_irq();
 

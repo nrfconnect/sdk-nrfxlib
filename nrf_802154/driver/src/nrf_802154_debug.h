@@ -45,7 +45,6 @@
 #include "nrf_802154_config.h"
 #include "nrf_802154_sl_log.h"
 #include "nrf_802154_debug_log.h"
-#include "nrf_802154_debug_peripherals.h"
 
 #ifdef __cplusplus
 extern "C" {

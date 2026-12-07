@@ -143,15 +143,6 @@ __STATIC_INLINE__ void mltpan_6_apply(void);
 __STATIC_INLINE__ void fir_4205_apply(void);
 #endif /* NRF54L_FIR_4205_ENABLE_WORKAROUND */
 
-#if NRF52_CONFIGURATION_254_ENABLE
-/**
- * @brief Applies DEVICE-CONFIG-254.
- *
- * Shall be called after every RADIO peripheral reset.
- */
-__STATIC_INLINE__ void device_config_254_apply_tx(void);
-#endif /* NRF52_CONFIGURATION_254_ENABLE */
-
 #ifndef NRF_802154_HW_UTILS_DECLARE_ONLY
 
 __STATIC_INLINE__ uint32_t nrf_802154_hw_offset_read(uintptr_t base_addr, uint32_t offset)
@@ -307,39 +298,6 @@ __STATIC_INLINE__ void fir_4205_apply(void)
 }
 
 #endif /* NRF54L_FIR_4205_ENABLE_WORKAROUND */
-
-#if NRF52_CONFIGURATION_254_ENABLE
-
-/**
- * @brief Applies DEVICE-CONFIG-254.
- *
- * Shall be called after every RADIO peripheral reset.
- */
-__STATIC_INLINE__ void device_config_254_apply_tx(void)
-{
-    /* Trim values for FTPAN-254 */
-    uint32_t ficr_reg1 = nrf_802154_hw_offset_read(FICR_BASE, 0x0330UL);
-    uint32_t ficr_reg2 = nrf_802154_hw_offset_read(FICR_BASE, 0x0334UL);
-    uint32_t ficr_reg3 = nrf_802154_hw_offset_read(FICR_BASE, 0x0338UL);
-
-    /* Check if the device is fixed by testing every FICR register's value separately. */
-    if (IS_FICR_REG_SET(ficr_reg1))
-    {
-        nrf_802154_hw_offset_write(RADIO_BASE, 0x074cUL, ficr_reg1);
-    }
-
-    if (IS_FICR_REG_SET(ficr_reg2))
-    {
-        nrf_802154_hw_offset_write(RADIO_BASE, 0x0584UL, ficr_reg2);
-    }
-
-    if (IS_FICR_REG_SET(ficr_reg3))
-    {
-        nrf_802154_hw_offset_write(RADIO_BASE, 0x0588UL, ficr_reg3);
-    }
-}
-
-#endif /* NRF52_CONFIGURATION_254_ENABLE */
 
 #endif /* NRF_802154_HW_UTILS_DECLARE_ONLY */
 

@@ -108,8 +108,8 @@ static bool csl_phase_calc(uint32_t * p_csl_phase, uint16_t csl_period, uint64_t
             /*
              * This function is executed in the handler of RADIO.ADDRESS event. According to the IPS,
              * in 802.15.4 transmit sequence RADIO.FRAMESTART event is triggered after the SHR is
-             * transmitted (nRF52840 PS v1.7 -- 6.20.12.6 Transmit sequence). However, RADIO.ADDRESS
-             * event is also triggered in 802.15.4 transmit sequence with a constant 32us offset.
+             * transmitted. However, RADIO.ADDRESS event is also triggered in 802.15.4 transmit
+             * sequence with a constant 32us offset.
              * This handler is therefore expected to execute 32us before the SHR transmission ends.
              *
              * The IEEE 802.15.4-2015 specification is unclear about which point in time the CSL Phase

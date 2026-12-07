@@ -127,8 +127,6 @@ static inline void sleep_wfe(void)
 #if defined(CONFIG_SOC_SERIES_BSIM_NRFXX)
     void z_impl_k_busy_wait();
     z_impl_k_busy_wait(10);
-#elif defined(CONFIG_SOC_COMPATIBLE_NRF52X)
-    __WFE();
 #else
     /* Do-nothing. This includes nRF5340 series due multiple sleep-related anomalies (160, 165, 168) */
 #endif

@@ -139,6 +139,7 @@ typedef struct
     bool frame_filtered        : 1; /**< If frame being received passed filtering operation. */
     bool frame_parsed          : 1; /**< If frame being received has been parsed. */
     bool rx_timeslot_requested : 1; /**< If timeslot for the frame being received is already requested. */
+    bool ack_tx_power_prepared : 1; /**< If ACK TX power was prepared for the frame being received. */
     bool tx_with_cca           : 1; /**< If currently transmitted frame is transmitted with cca. */
     bool tx_diminished_prio    : 1; /**< If priority of the current transmission should be diminished. */
 
@@ -235,6 +236,19 @@ static void rx_flags_clear(void)
     m_flags.frame_filtered        = false;
     m_flags.rx_timeslot_requested = false;
     m_flags.frame_parsed          = false;
+    m_flags.ack_tx_power_prepared = false;
+}
+
+static void ack_tx_power_prepare(void)
+{
+    if (!m_flags.ack_tx_power_prepared)
+    {
+        nrf_802154_fal_tx_power_split_t ack_tx_power = {0};
+
+        (void)nrf_802154_tx_power_split_pib_power_get(&ack_tx_power);
+        nrf_802154_trx_ack_tx_power_set(&ack_tx_power);
+        m_flags.ack_tx_power_prepared = true;
+    }
 }
 
 /**
@@ -1152,14 +1166,9 @@ static void rx_init(nrf_802154_trx_ramp_up_trigger_mode_t ru_tr_mode, bool * p_a
 
     nrf_802154_trx_channel_set(nrf_802154_pib_channel_get());
 
-    nrf_802154_fal_tx_power_split_t ack_tx_power = {0};
-
-    (void)nrf_802154_tx_power_split_pib_power_get(&ack_tx_power);
-
     nrf_802154_trx_receive_frame(BCC_INIT / 8U,
                                  ru_tr_mode,
-                                 m_trx_receive_frame_notifications_mask,
-                                 &ack_tx_power);
+                                 m_trx_receive_frame_notifications_mask);
 
     if (ru_tr_mode == TRX_RAMP_UP_HW_TRIGGER)
     {
@@ -2072,6 +2081,12 @@ uint8_t nrf_802154_trx_receive_frame_bcmatched(uint8_t bcc)
             m_flags.frame_filtered = true;
 
             nrf_802154_rsch_crit_sect_prio_request(RSCH_PRIO_RX);
+
+            if (nrf_802154_frame_ar_bit_is_set(&m_current_rx_frame_data) &&
+                nrf_802154_pib_auto_ack_get())
+            {
+                ack_tx_power_prepare();
+            }
         }
     }
 
@@ -2195,14 +2210,9 @@ void nrf_802154_trx_receive_frame_crcerror(void)
     /* We don't change receive buffer, receive will go to the same that was already used */
     request_preconditions_for_state(m_state);
 
-    nrf_802154_fal_tx_power_split_t ack_tx_power = {0};
-
-    (void)nrf_802154_tx_power_split_pib_power_get(&ack_tx_power);
-
     nrf_802154_trx_receive_frame(BCC_INIT / 8U,
                                  TRX_RAMP_UP_SW_TRIGGER,
-                                 m_trx_receive_frame_notifications_mask,
-                                 &ack_tx_power);
+                                 m_trx_receive_frame_notifications_mask);
 
 #if NRF_802154_NOTIFY_CRCERROR
 
@@ -2288,6 +2298,7 @@ void nrf_802154_trx_receive_frame_received(void)
             nrf_802154_frame_ar_bit_is_set(&m_current_rx_frame_data) &&
             nrf_802154_pib_auto_ack_get())
         {
+            ack_tx_power_prepare();
             nrf_802154_tx_work_buffer_reset(&m_default_frame_props);
             curr_peer_rec_update();
             mp_ack = nrf_802154_ack_generator_create(&m_current_rx_frame_data,

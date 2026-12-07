@@ -53,7 +53,6 @@ target_sources(nrf-802154-driver
     src/nrf_802154_core_hooks.c
     src/nrf_802154_critical_section.c
     src/nrf_802154_debug.c
-    src/nrf_802154_debug_gpio.c
     src/nrf_802154_encrypt.c
     src/nrf_802154_notification_direct.c
     src/nrf_802154_notification_swi.c
@@ -68,7 +67,6 @@ target_sources(nrf-802154-driver
     src/nrf_802154_swi_callouts_weak.c
     src/nrf_802154_trx.c
     src/nrf_802154_trx_dppi.c
-    src/nrf_802154_trx_ppi.c
     src/nrf_802154_tx_work_buffer.c
     src/nrf_802154_tx_power.c
     src/mac_features/nrf_802154_csma_ca.c

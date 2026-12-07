@@ -46,60 +46,7 @@
 
 #include "platform/nrf_802154_temperature.h"
 
-#if defined(NRF52_SERIES)
-
-/* Implementation for nRF52 family. */
-static int8_t nrf_802154_rssi_sample_temp_corr_value_get(uint8_t rssi_sample)
-{
-    (void)rssi_sample;
-
-    int8_t temp = nrf_802154_temperature_get();
-    int8_t result;
-
-#if defined(NRF52840_XXAA) || defined(NRF52833_XXAA)
-    /* Implementation based on Errata 153 for nRF52840 SoC and Errata 225 for nRF52833 SoCs.. */
-    if (temp <= -30)
-    {
-        result = 3;
-    }
-    else if (temp <= -10)
-    {
-        result = 2;
-    }
-    else if (temp <= 10)
-    {
-        result = 1;
-    }
-    else if (temp <= 30)
-    {
-        result = 0;
-    }
-    else if (temp <= 50)
-    {
-        result = -1;
-    }
-    else if (temp <= 70)
-    {
-        result = -2;
-    }
-    else if (temp <= 85)
-    {
-        result = -3;
-    }
-    else
-    {
-        // nRF52840 cannot work for a temperature above 85 degrees Celsius, so this part won't affect its operation,
-        // even if it isn't present in its errata.
-        result = -4;
-    }
-#else
-    /* Implementation for other SoCs from nRF52 family */
-    result = 0;
-#endif
-    return result;
-}
-
-#elif defined(NRF53_SERIES)
+#if defined(NRF53_SERIES)
 
 /** Macro for calculating x raised to the power of 2. */
 #define POW_2(x)        ((x) * (x))
