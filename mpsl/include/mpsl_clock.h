@@ -53,8 +53,8 @@ enum MPSL_CLOCK_LF_SRC
 /** @brief Default LF clock accuracy in parts per million (ppm). */
 #define MPSL_DEFAULT_CLOCK_ACCURACY_PPM  250
 
-/** @brief Worst LF clock accuracy allowed by the Core Spec Vol 6, Part B
- *         4.2.2 Sleep clock accuracy in parts per million (ppm).
+/** @brief Worst LF clock accuracy allowed by the Core Spec Vol 6, Part B,
+ *         Section 4.2.2 Sleep clock accuracy in parts per million (ppm).
  */
 #define MPSL_WORST_CLOCK_ACCURACY_PPM  500
 
