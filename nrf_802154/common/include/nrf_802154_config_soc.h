@@ -47,15 +47,6 @@
     #error "Do not define NRF_802154_SOC_SUPPORTED externally"
 #endif
 
-#ifdef NRF_802154_SOC_NRF52_SERIES
-    #error "Do not define NRF_802154_SOC_NRF52_SERIES externally"
-#endif
-
-#if defined (NRF52833_XXAA) || defined (NRF52840_XXAA)
-    #define NRF_802154_SOC_NRF52_SERIES
-    #define NRF_802154_SOC_SUPPORTED
-#endif
-
 #ifdef NRF_802154_SOC_NRF53_SERIES
     #error "Do not define NRF_802154_SOC_NRF53_SERIES externally"
 #endif
@@ -77,23 +68,11 @@
     #define NRF_802154_SOC_SUPPORTED
 #endif
 
-#ifdef NRF_802154_SOC_PPI_PRESENT
-    #error "Do not define NRF_802154_SOC_PPI_PRESENT externally"
-#endif
-
 #ifdef NRF_802154_SOC_DPPI_PRESENT
     #error "Do not define NRF_802154_SOC_DPPI_PRESENT externally"
 #endif
 
-#if defined(NRF_802154_SOC_NRF52_SERIES)
-    #define NRF_802154_SOC_PPI_PRESENT
-#endif
-
-#if defined(NRF_802154_SOC_NRF53_SERIES)
-    #define NRF_802154_SOC_DPPI_PRESENT
-#endif
-
-#if defined(NRF_802154_SOC_NRF54L_SERIES)
+#if defined(NRF_802154_SOC_NRF53_SERIES) || defined(NRF_802154_SOC_NRF54L_SERIES)
     #define NRF_802154_SOC_DPPI_PRESENT
 #endif
 

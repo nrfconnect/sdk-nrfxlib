@@ -119,8 +119,8 @@ void nrf_802154_tx_timestamp_provider_tx_started_hook(uint8_t * p_frame)
     }
     /* This function is executed in the handler of RADIO.ADDRESS event. According to the IPS,
      * in 802.15.4 transmit sequence RADIO.FRAMESTART event is triggered after the SHR is
-     * transmitted (nRF52840 PS v1.7 -- 6.20.12.6 Transmit sequence). However, RADIO.ADDRESS
-     * event is also triggered in 802.15.4 transmit sequence with a constant 32us offset.
+     * transmitted. However, RADIO.ADDRESS event is also triggered in 802.15.4 transmit
+     * sequence with a constant 32us offset.
      * This handler is therefore expected to execute 32us before the SHR transmission ends.
      *
      * This function executes approximately 32us before the first bit of PHR.

@@ -59,10 +59,6 @@ void nrf_802154_debug_init(void)
     (void)dummy_local;
 #endif
 
-#if ENABLE_DEBUG_GPIO
-    nrf_802154_debug_gpio_init();
-#endif // ENABLE_DEBUG_GPIO
-
 #if ENABLE_DEBUG_LOG
 #warning attempt to use deprecated ENABLE_DEBUG_LOG switch
 // When linking with SL use NRF_802154_SL_ENABLE_DEBUG_LOG instead

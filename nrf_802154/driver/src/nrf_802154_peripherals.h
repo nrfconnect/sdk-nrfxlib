@@ -43,9 +43,7 @@
 #include <nrfx.h>
 #include "nrf_802154_config.h"
 
-#if defined(NRF52_SERIES)
-#include "nrf_802154_peripherals_nrf52.h"
-#elif defined(NRF5340_XXAA)
+#if defined(NRF5340_XXAA)
 #include "nrf_802154_peripherals_nrf53.h"
 #elif defined(NRF54L_SERIES)
 #include "nrf_802154_peripherals_nrf54l.h"

@@ -92,7 +92,7 @@ config NRF_802154_SL_LPTIMER_RTC
 
 config NRF_802154_SL_HPTIMER
 	def_bool y
-	depends on SOC_SERIES_NRF52 || SOC_SERIES_NRF53
+	depends on SOC_SERIES_NRF53
 
 endif # NRF_802154_SL
 

@@ -75,26 +75,15 @@
 #define EGU_SYNC_TASK         NRFX_CONCAT_2(NRF_EGU_TASK_TRIGGER, NRF_802154_EGU_SYNC_CHANNEL_NO)
 #define EGU_SYNC_INTMASK      NRFX_CONCAT_2(NRF_EGU_INT_TRIGGERED, NRF_802154_EGU_SYNC_CHANNEL_NO)
 
-#if !defined(DPPI_PRESENT)
-#define PPI_CCAIDLE_FEM       NRF_802154_PPI_RADIO_CCAIDLE_TO_FEM_GPIOTE ///< PPI that connects RADIO CCAIDLE event with GPIOTE tasks used by FEM
-#define PPI_CHGRP_ABORT       NRF_802154_PPI_ABORT_GROUP                 ///< PPI group used to disable PPIs when async event aborting radio operation is propagated through the system
-#endif /* !defined(DPPI_PRESENT) */
-
 #define SHORT_ADDRESS_BCSTART NRF_RADIO_SHORT_ADDRESS_BCSTART_MASK
 
 /// Value set to SHORTS register when no shorts should be enabled.
 #define SHORTS_IDLE           0
 
 /// Value set to SHORTS register for RX operation.
-#if !defined(NRF52_SERIES)
 #define SHORTS_RX             (NRF_RADIO_SHORT_ADDRESS_RSSISTART_MASK | \
                                NRF_RADIO_SHORT_PHYEND_DISABLE_MASK |    \
                                SHORT_ADDRESS_BCSTART)
-#else
-#define SHORTS_RX             (NRF_RADIO_SHORT_ADDRESS_RSSISTART_MASK | \
-                               NRF_RADIO_SHORT_END_DISABLE_MASK |       \
-                               SHORT_ADDRESS_BCSTART)
-#endif
 
 #define SHORTS_RX_FREE_BUFFER (NRF_RADIO_SHORT_RXREADY_START_MASK)
 
@@ -122,14 +111,8 @@
 #define SHORTS_TX           (NRF_RADIO_SHORT_TXREADY_START_MASK | \
                              NRF_RADIO_SHORT_PHYEND_DISABLE_MASK)
 
-#if !defined(NRF52_SERIES)
 #define SHORTS_RX_ACK       (NRF_RADIO_SHORT_ADDRESS_RSSISTART_MASK | \
                              NRF_RADIO_SHORT_PHYEND_DISABLE_MASK)
-#else
-#define SHORTS_RX_ACK       (NRF_RADIO_SHORT_ADDRESS_RSSISTART_MASK | \
-                             NRF_RADIO_SHORT_END_DISABLE_MASK)
-
-#endif
 
 #define SHORTS_MOD_CARRIER  (NRF_RADIO_SHORT_TXREADY_START_MASK | \
                              NRF_RADIO_SHORT_PHYEND_START_MASK)
@@ -145,7 +128,10 @@
 #if !defined(CONFIG_SOC_SERIES_BSIM_NRFXX)
 #define MAX_RAMPDOWN_CYCLES (50 * (SystemCoreClock / 1000000UL)) ///< Maximum number of busy wait loop cycles that radio ramp-down is allowed to take
 #else
-#define MAX_RAMPDOWN_CYCLES 10
+/* Each iteration waits 1 us on bsim. Allow for the 21 us IEEE 802.15.4
+ * TX ramp-down time in the nRF RADIO model.
+ */
+#define MAX_RAMPDOWN_CYCLES 50
 #endif
 
 /* Macro to turn off radio high voltage.
@@ -248,10 +234,6 @@ static const mpsl_fem_event_t m_ccaidle =
     .type = MPSL_FEM_EVENT_TYPE_GENERIC,
 #if defined(DPPI_PRESENT)
     .event.generic.event = NRF_802154_DPPI_RADIO_CCAIDLE
-#else
-    .override_ppi        = true,
-    .ppi_ch_id           = PPI_CCAIDLE_FEM,
-    .event.generic.event = ((uint32_t)RADIO_BASE + (uint32_t)NRF_RADIO_EVENT_CCAIDLE)
 #endif
 };
 
@@ -315,13 +297,8 @@ static uint8_t * volatile mp_receive_buffer;
 /** Force the TIMER to be stopped and count from 0. */
 static inline void timer_stop_and_clear(void)
 {
-#ifdef NRF52_SERIES
-    // Anomaly 78: use SHUTDOWN instead of STOP.
-    nrf_timer_task_trigger(NRF_802154_TIMER_INSTANCE, NRF_TIMER_TASK_SHUTDOWN);
-#else
     nrf_timer_task_trigger(NRF_802154_TIMER_INSTANCE, NRF_TIMER_TASK_STOP);
     nrf_timer_task_trigger(NRF_802154_TIMER_INSTANCE, NRF_TIMER_TASK_CLEAR);
-#endif
 }
 
 static void txpower_register_set(int8_t txpower)
@@ -501,8 +478,6 @@ static void trigger_disable_to_start_rampup(void)
     {
 #if defined(DPPI_PRESENT)
         nrf_egu_task_trigger(NRF_802154_EGU_INSTANCE, NRF_802154_EGU_TRIGGER_TASK);
-#else
-        nrf_radio_task_trigger(NRF_RADIO, NRF_RADIO_TASK_DISABLE);
 #endif
     }
 }
@@ -734,14 +709,6 @@ void nrf_802154_trx_enable(void)
     nrf_timer_init();
     nrf_radio_reset();
 
-#if NRF52_CONFIGURATION_254_ENABLE
-    // Apply DEVICE-CONFIG-254 if needed.
-    if (mpsl_fem_device_config_254_apply_get())
-    {
-        device_config_254_apply_tx();
-    }
-#endif
-
     nrf_radio_packet_conf_t packet_conf;
 
     nrf_radio_mode_set(NRF_RADIO, NRF_RADIO_MODE_IEEE802154_250KBIT);
@@ -798,9 +765,6 @@ void nrf_802154_trx_enable(void)
 #if defined(DPPI_PRESENT)
     mpsl_fem_abort_set(NRF_802154_DPPI_RADIO_DISABLED,
                        0U); /* The group parameter is ignored by FEM for SoCs with DPPIs */
-#else /* defined(DPPI_PRESENT) */
-    mpsl_fem_abort_set(nrf_radio_event_address_get(NRF_RADIO, NRF_RADIO_EVENT_DISABLED),
-                       PPI_CHGRP_ABORT);
 #endif /* defined(DPPI_PRESENT) */
 
     m_trx_state = TRX_STATE_IDLE;
@@ -1156,22 +1120,17 @@ bool nrf_802154_trx_receive_buffer_set(void * p_receive_buffer)
     return result;
 }
 
-void nrf_802154_trx_receive_frame(uint8_t                                 bcc,
-                                  nrf_802154_trx_ramp_up_trigger_mode_t   rampup_trigg_mode,
-                                  nrf_802154_trx_receive_notifications_t  notifications_mask,
-                                  const nrf_802154_fal_tx_power_split_t * p_ack_tx_power)
+void nrf_802154_trx_receive_frame(uint8_t                                bcc,
+                                  nrf_802154_trx_ramp_up_trigger_mode_t  rampup_trigg_mode,
+                                  nrf_802154_trx_receive_notifications_t notifications_mask)
 {
     nrf_802154_log_function_enter(NRF_802154_LOG_VERBOSITY_LOW);
 
     uint32_t ints_to_enable = 0U;
     uint32_t shorts         = SHORTS_RX;
 
-    NRF_802154_ASSERT(p_ack_tx_power != NULL);
-
     RADIO_HIGH_VOLTAGE_DISABLE();
-    txpower_register_set(p_ack_tx_power->radio_tx_power);
-    m_ack_radio_high_voltage = (p_ack_tx_power->radio_tx_power > 0);
-    (void)mpsl_fem_pa_power_control_set(p_ack_tx_power->fem_pa_power_control);
+    m_ack_radio_high_voltage = false;
 
     timer_stop_and_clear();
 
@@ -1294,6 +1253,21 @@ void nrf_802154_trx_receive_frame(uint8_t                                 bcc,
     }
 
     nrf_802154_log_function_exit(NRF_802154_LOG_VERBOSITY_LOW);
+}
+
+void nrf_802154_trx_ack_tx_power_set(const nrf_802154_fal_tx_power_split_t * p_ack_tx_power)
+{
+    nrf_802154_log_function_enter(NRF_802154_LOG_VERBOSITY_HIGH);
+
+    NRF_802154_ASSERT(p_ack_tx_power != NULL);
+    NRF_802154_ASSERT((m_trx_state == TRX_STATE_RXFRAME) ||
+                      (m_trx_state == TRX_STATE_RXFRAME_FINISHED));
+
+    txpower_register_set(p_ack_tx_power->radio_tx_power);
+    m_ack_radio_high_voltage = (p_ack_tx_power->radio_tx_power > 0);
+    (void)mpsl_fem_pa_power_control_set(p_ack_tx_power->fem_pa_power_control);
+
+    nrf_802154_log_function_exit(NRF_802154_LOG_VERBOSITY_HIGH);
 }
 
 void nrf_802154_trx_receive_ack(void)
@@ -2971,8 +2945,6 @@ const nrf_802154_sl_event_handle_t * nrf_802154_trx_radio_end_event_handle_get(v
 #if defined(DPPI_PRESENT)
         .event_addr = NRF_802154_DPPI_RADIO_END,
         .shared     = true
-#else
-        .event_addr = (uint32_t)&NRF_RADIO->EVENTS_END
 #endif
     };
 
@@ -2985,8 +2957,6 @@ const nrf_802154_sl_event_handle_t * nrf_802154_trx_radio_ready_event_handle_get
 #if defined(DPPI_PRESENT)
         .event_addr = NRF_802154_DPPI_RADIO_READY,
         .shared     = true
-#else
-        .event_addr = (uint32_t)&NRF_RADIO->EVENTS_READY
 #endif
     };
 
@@ -3011,8 +2981,6 @@ const nrf_802154_sl_event_handle_t * nrf_802154_trx_radio_phyend_event_handle_ge
 #if defined(DPPI_PRESENT)
         .event_addr = NRF_802154_DPPI_RADIO_PHYEND,
         .shared     = true
-#else
-        .event_addr = (uint32_t)&NRF_RADIO->EVENTS_PHYEND
 #endif
     };
 
