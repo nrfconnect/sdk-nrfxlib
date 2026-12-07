@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="250" viewBox="0 0 520 250" font-family="Carlito, Calibri, Arial, sans-serif" font-size="16">
+<defs><marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0032A0"/></marker></defs>
+<rect x="20" y="130" width="480" height="110" fill="#D9E1E2"/>
+<text x="30" y="152" fill="#333F48" text-anchor="start">IUT</text>
+<polyline points="135,60 135,165" fill="none" stroke="#0032A0" stroke-width="1.5"/>
+<polyline points="230,190 290,190" fill="none" stroke="#0032A0" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
+<rect x="65" y="10" width="140" height="50" fill="#00A2C6" stroke="#0032A0" stroke-width="1.5"/>
+<text x="135.0" y="40.0" fill="#FFFFFF" text-anchor="middle">Tester</text>
+<rect x="40" y="165" width="190" height="50" fill="#00A2C6" stroke="#0032A0" stroke-width="1.5"/>
+<text x="135.0" y="195.0" fill="#FFFFFF" text-anchor="middle">Host application</text>
+<rect x="290" y="165" width="190" height="50" fill="#00A2C6" stroke="#0032A0" stroke-width="1.5"/>
+<text x="385.0" y="195.0" fill="#FFFFFF" text-anchor="middle">SoftDevice Controller</text>
+<text x="145" y="100" fill="#333F48" text-anchor="start">2-wire UART</text>
+<text x="145" y="118" fill="#333F48" text-anchor="start">(TXD / RXD)</text>
+<text x="260" y="182" fill="#333F48" text-anchor="middle">HCI</text>
+</svg>

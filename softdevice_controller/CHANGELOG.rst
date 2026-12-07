@@ -15,7 +15,6 @@ Main branch
 Added
 =====
 
-* Production support for the nRF54LS05A, nRF54LS05B Series (DRGN-27483) and nRF54LV10A Series (DRGN-28737).
 * :ref:`Experimental <nrf:software_maturity>` vendor-specific HCI command Power Control Ext Command, a command group for extensions to LE Power Control.
   See :c:func:`sdc_hci_cmd_vs_power_control_ext_command` and :c:func:`sdc_support_le_power_control_ext`. (DRGN-30316)
 * :ref:`Experimental <nrf:software_maturity>` HCI VS Power Control Ext sub-command Set Conn Request Params.
@@ -78,9 +77,6 @@ Changes
 * Deprecated the vendor-specific HCI command Transmitter Carrier Frequency Test, as it has been added as a subcommand to the new HCI VS DTM command.
   See the "Added" section for details. (DRGN-28862)
 * The :c:func:`sdc_hci_cmd_le_periodic_adv_create_sync` function now returns the error code ``0x11`` if ``Sync_CTE_Type`` is not ``0``. (DRGN-27655)
-* The controller now generates the Command Complete event for the LE Set Periodic Advertising Response Data command immediately, instead of waiting until the response has been transmitted on air. (DRGN-29455)
-* The controller now returns the error code ``0x11`` if the LE Set Periodic Advertising Response Data command sets data for a response slot that occurs earlier than a slot for which response data is already pending transmission.
-  See the :ref:`softdevice_controller_limitations` section. (DRGN-29455)
 * When a central connection uses subrating, the controller now schedules other concurrent roles around the subrated connection events only.
   This change improves scheduling performance when multiple subrated connections are active. (DRGN-29752)
 * The controller now always cancels peripheral latency if the last received packet contained a CRC error.
@@ -97,10 +93,6 @@ Bug fixes
 * Fixed an issue where the controller could reject valid Periodic Advertising with Responses parameters when ``Num_Subevents`` was set to ``1``. (DRGN-28994)
 * Fixed an issue where a connection could be lost when the peripheral received a Connection Subrate Update indication that increased peripheral latency and supervision timeout.
   The peripheral could apply the new latency before the central had received the peripheral's acknowledgment, causing the peripheral to skip connection events and exceed the supervision timeout. (DRGN-29270)
-* Fixed an issue where the controller, acting as a Periodic Advertising with Responses Scanner, could assert when responding in multiple response slots in the same subevent. (DRGN-29455)
-* Fixed an issue where the controller, acting as a Periodic Advertising with Responses Scanner, kept response data that was never transmitted because the periodic advertising synchronization was terminated or lost.
-  The data could be transmitted on, or prevent responses on, a synchronization established afterwards. (DRGN-29455)
-* Fixed an issue where the controller, acting as a Periodic Advertising with Responses Scanner, would leak peripheral contexts on disconnect. (DRGN-30124)
 * Fixed an issue where the controller could set a sub-optimal base event in the ``LL_SUBRATE_IND`` PDU when initiating connection subrating.
   This would only occur when the connection event counter was close to wrapping, and could cause overlapping multilink scheduling. (DRGN-29751)
 * Fixed an issue where the controller, acting as a central, could use an incorrect anchor point when a subrate factor greater than ``1`` was used and another conflicting role was running. (DRGN-29737)
@@ -116,12 +108,47 @@ Bug fixes
   This would only occur with an ISO interval longer than 245 ms. (DRGN-30055)
 * Fixed an issue where the controller would assert when calling the :c:func:`sdc_hci_cmd_vs_compat_mode_window_offset_set` function if the :kconfig:option:`CONFIG_BT_CTLR_SDC_ALLOW_PARALLEL_SCANNING_AND_INITIATING` Kconfig option was not enabled. (DRGN-30119)
 * Fixed a rare issue where the controller could assert or schedule central role events to overlap when a CIG or BIG was stopped while another central role, CIG, BIG, or periodic advertiser was being started or stopped. (DRGN-29804)
-* Fixed an issue where the controller could assert when it was running a CS mode-0 step in the reflector role. (DRGN-30272)
 * Fixed a rare issue where the controller could restart scanning after the host had disabled it.
   This could happen when the host disabled scanning after the LE Create Connection Cancel command, before it received the LE Connection Complete event for the cancelled connection.
   The controller would then reject the next scan enable command with the error code Command Disallowed (0x0C). (DRGN-30452)
+* Fixed an issue where all Channel Sounding (CS) subevents could be aborted when the CS subevent length was close to an integer multiple of the ACL connection interval.
+  The controller could choose a CS event offset that causes the CS subevents to conflict with the anchoring ACL connection events. (DRGN-29858)
+
+nRF Connect SDK v3.4.3
+**********************
+
+Bug fixes
+=========
+
+* Fixed an issue where the controller could assert when it was running a CS mode-0 step in the reflector role. (DRGN-30272)
+* Fixed an issue where the controller did not configure the CCM ``HEADERMASK`` or ``ADATAMASK`` for encrypted ACL connections.
+  This could cause MIC verification failures on encrypted ACL reception if the register value was configured outside the controller. (DRGN-30499, DRGN-28923)
 * Fixed an issue where the controller could busy-wait for up to 200 milliseconds when generating the LE CS Test End Complete event.
   This could only happen if the controller was running a CS test in the reflector role and was still waiting for the first CS sync packet when it received the LE CS Test End command. (DRGN-30427)
+
+nRF Connect SDK v3.4.2
+**********************
+
+Added
+=====
+
+* Production support for the nRF54LS05A, nRF54LS05B Series (DRGN-27483) and nRF54LV10A Series devices (DRGN-28737).
+
+Changes
+=======
+
+* The controller now generates the Command Complete event for the LE Set Periodic Advertising Response Data command immediately, instead of waiting until the response has been transmitted on air. (DRGN-29455)
+* The controller now returns the error code ``0x11`` if the LE Set Periodic Advertising Response Data command sets data for a response slot that occurs earlier than a slot for which response data is already pending transmission.
+  See the :ref:`softdevice_controller_limitations` section. (DRGN-29455)
+
+Bug fixes
+=========
+
+* Fixed an issue where the controller, acting as a Periodic Advertising with Responses Scanner, could assert when responding in multiple response slots in the same subevent. (DRGN-29455)
+* Fixed an issue where the controller, acting as a Periodic Advertising with Responses Scanner, kept response data that was never transmitted because the periodic advertising synchronization was terminated or lost.
+  The data could be transmitted on, or prevent responses on, a synchronization established afterwards. (DRGN-29455)
+* Fixed an issue where the controller, acting as a Periodic Advertising with Responses Scanner, would leak peripheral contexts on disconnect. (DRGN-30124)
+* Fixed an issue where the controller, acting as a peripheral, could miss the first packet in a connection if the central sent it very late in the transmit window. (DRGN-29084)
 
 nRF Connect SDK v3.4.1
 **********************

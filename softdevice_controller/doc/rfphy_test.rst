@@ -88,12 +88,9 @@ The memory required for UTP is configured with :c:enumerator:`SDC_CFG_TYPE_UTP_C
 Controller integration and concurrent use
 *****************************************
 
-All test tools integrate with the |controller| and with :ref:`MPSL timeslots <mpsl_timeslot>` when they use the |controller| based implementation.
-The test tools do not take exclusive control of the radio and coexist with :ref:`MPSL timeslot <mpsl_timeslot>` users and Bluetooth roles such as advertiser, scanner and connections.
-Depending on the other activities, a test transmission or reception may therefore be delayed, shortened, or interrupted.
-For example, a continuous transmission is not guaranteed to be uninterrupted when other activities also use the radio.
-We therefore recommend not running other radio activities alongside the test.
-For measurements that require an uninterrupted and undisturbed radio, such as conformance, certification, or regulatory tests, disable all other radio activity while the test runs.
+All test tools integrate with the |controller|.
+Test packets are scheduled with the highest priority and starve :ref:`MPSL timeslots <mpsl_timeslot>` and Bluetooth roles like advertiser, scanner and connections.
+If UTP with the OTA transport is being used, the test packets are interleaved with the governing ACL connection.
 
 .. _softdevice_controller_dtm:
 
@@ -131,63 +128,21 @@ The `Bluetooth Core Specification`_ defines two ways of controlling the IUT:
 
 With the HCI interface, the tester interacts directly with the |controller|:
 
-.. uml::
+.. figure:: pic/rfphy_test/hci_interface.svg
+   :alt: Tester connected to the IUT over HCI
+   :align: center
+   :width: 40%
 
-   @startuml
-   skinparam componentStyle uml1
-   skinparam shadowing false
-   skinparam defaultTextAlignment center
-   skinparam defaultFontName Carlito
-   skinparam component {
-     BackgroundColor #00A2C6
-     BorderColor #0032A0
-     FontColor #FFFFFF
-   }
-   skinparam rectangle {
-     BackgroundColor #D9E1E2
-     BorderColor #D9E1E2
-     FontColor #333F48
-   }
-   skinparam ArrowColor #0032A0
-   skinparam ArrowFontColor #333F48
-
-   component "Tester" as T
-   rectangle "IUT" {
-     component "SoftDevice Controller" as SDC
-   }
-   T -up- SDC : HCI
-   @enduml
+   HCI interface
 
 With the 2-wire UART interface, the tester interacts with a host application on the IUT, which in turn controls the |controller|:
 
-.. uml::
+.. figure:: pic/rfphy_test/uart_interface.svg
+   :alt: Tester connected to a host application on the IUT over a 2-wire UART
+   :align: center
+   :width: 60%
 
-   @startuml
-   skinparam componentStyle uml1
-   skinparam shadowing false
-   skinparam defaultTextAlignment center
-   skinparam defaultFontName Carlito
-   skinparam component {
-     BackgroundColor #00A2C6
-     BorderColor #0032A0
-     FontColor #FFFFFF
-   }
-   skinparam rectangle {
-     BackgroundColor #D9E1E2
-     BorderColor #D9E1E2
-     FontColor #333F48
-   }
-   skinparam ArrowColor #0032A0
-   skinparam ArrowFontColor #333F48
-
-   component "Tester" as T
-   rectangle "IUT" {
-     component "Host application" as APP
-     component "SoftDevice Controller" as SDC
-     APP <-right-> SDC : HCI
-   }
-   T -up- APP : "2-wire UART\n(TXD / RXD)"
-   @enduml
+   2-wire UART interface
 
 Test procedure
 ==============
@@ -309,19 +264,18 @@ The following message sequence chart shows a UTP receiver test:
     Tester<<IUT  [label = "UTP_Reset_Accept"];
     Tester=>IUT  [label = "UTP_Set_RF_Channel"];
     Tester<<IUT  [label = "UTP_Accept"];
-    Tester=>IUT  [label = "UTP_Set_Packet_Count, UTP_Set_Packet_Payload, UTP_Set_PHY, ..."];
+    Tester=>IUT  [label = "UTP_Set_Packet_Payload, UTP_Set_PHY, ..."];
     Tester<<IUT  [label = "UTP_Accept (one for each message)"];
     Tester=>IUT  [label = "UTP_Start_Test"];
     Tester<<IUT  [label = "UTP_Accept"];
     ...  [label = "The tester transmits test packets"];
     |||;
-    Tester<<IUT  [label = "UTP_Test_Ended"];
     Tester=>IUT  [label = "UTP_Stop_Test (Send_Report = 0x01)"];
     Tester<<IUT  [label = "UTP_Report_Receiver_Quality_Counters"];
     |||;
 
 For a transmitter test, the IUT transmits the test packets and answers ``UTP_Stop_Test`` with ``UTP_Accept``.
-The IUT only sends the ``UTP_Test_Ended`` only if configured with a given number of packets.
+If a transmitter test configures the number of packets to transmit, the IUT sends the ``UTP_Test_Ended`` message once it transmitted all packets.
 
 Transports
 ==========
@@ -337,38 +291,12 @@ These are defined in the `Bluetooth Core Specification`_, Vol 4, Part E, Section
 The HCI transport is enabled by setting :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_HCI`.
 The :ref:`nrf:bluetooth_utp` sample shows how to use the HCI transport.
 
-.. uml::
+.. figure:: pic/rfphy_test/utp_hci.svg
+   :alt: UTP over HCI with an upper and a lower tester
+   :align: center
+   :width: 70%
 
-   @startuml
-   skinparam componentStyle uml1
-   skinparam shadowing false
-   skinparam defaultTextAlignment center
-   skinparam defaultFontName Carlito
-   skinparam component {
-     BackgroundColor #00A2C6
-     BorderColor #0032A0
-     FontColor #FFFFFF
-   }
-   skinparam rectangle {
-     BackgroundColor #D9E1E2
-     BorderColor #D9E1E2
-     FontColor #333F48
-   }
-   skinparam ArrowColor #0032A0
-   skinparam ArrowFontColor #333F48
-   skinparam linetype ortho
-   skinparam padding 25
-   left to right direction
-
-   rectangle "IUT" {
-     component "SoftDevice Controller" as SDC
-   }
-   component "Upper tester" as UT
-   component "Lower tester" as LT
-   UT -[hidden]right- LT
-   SDC -- UT : "HCI (UTP messages)"
-   SDC -- LT : "RF (test packets)"
-   @enduml
+   UTP over HCI
 
 Over The Air
 ------------
@@ -379,38 +307,23 @@ The UTP messages are sent in the ``LL_OTA_UTP_IND`` link layer control PDU, whic
 
 The OTA transport is enabled with :kconfig:option:`CONFIG_BT_CTLR_SDC_UTP_OTA`.
 
-.. uml::
+.. figure:: pic/rfphy_test/utp_ota.svg
+   :alt: UTP over the air with an upper and a lower tester
+   :align: center
+   :width: 70%
 
-   @startuml
-   skinparam componentStyle uml1
-   skinparam shadowing false
-   skinparam defaultTextAlignment center
-   skinparam defaultFontName Carlito
-   skinparam component {
-     BackgroundColor #00A2C6
-     BorderColor #0032A0
-     FontColor #FFFFFF
-   }
-   skinparam rectangle {
-     BackgroundColor #D9E1E2
-     BorderColor #D9E1E2
-     FontColor #333F48
-   }
-   skinparam ArrowColor #0032A0
-   skinparam ArrowFontColor #333F48
-   skinparam linetype ortho
-   skinparam padding 25
-   left to right direction
+   UTP over the air
 
-   rectangle "IUT" {
-     component "SoftDevice Controller" as SDC
-   }
-   component "Upper tester" as UT
-   component "Lower tester" as LT
-   UT -[hidden]right- LT
-   SDC -- UT : "Bluetooth connection (UTP messages)"
-   SDC -- LT : "RF (test packets)"
-   @enduml
+When the OTA transport is used, the test packets are interleaved with the ACL connection events.
+The test packets are sent at a regular interval from the end of the exclusion period, counting from the start of the ACL connection event, until the guard time before the next ACL connection event.
+The guard time is the larger of 625 µs and the sum of the inter-frame space (T_IFS) and the window widening (WW).
+
+.. figure:: pic/rfphy_test/ota_timing.svg
+   :alt: Timing of UTP test packets between ACL connection events
+   :align: center
+   :width: 100%
+
+   Test packets between ACL connection events
 
 The |controller| has a single UTP configuration set.
 UTP OTA is only supported on a single ACL connection.
@@ -505,6 +418,7 @@ The message type determines how a vendor opcode is used.
 A vendor opcode that is sent with a message type it is not defined for is invalid and rejected.
 Vendor-specific and non-vendor-specific messages can be combined in a test.
 Messages with an unknown Company ID or vendor opcode are rejected with ``UTP_Reject``.
+If the tester enables the vendor specific reject mode with :ref:`UTP_VS_Set_Reject_Mode <utp_vs_set_reject_mode>`, the IUT sends ``UTP_VS_Reject`` instead, which also identifies the rejected vendor specific message.
 
 Enabling UTP VS
 ===============
@@ -728,9 +642,10 @@ The UTP_VS_Set_Frequency_Hopping_Interval message is used to define the maximum 
 If the interval is set to 0, the device hops to the next frequency after every packet.
 Receiver tests and constant carrier transmitter tests have no packet timing to hop on, so they require a nonzero interval: UTP_Start_Test of such a test with frequency hopping and an interval of 0 is rejected.
 When using OTA transport, a test is interrupted by the ACL connection events used for the OTA transport.
-The time available for a test after an ACL connection event is from the end of the OTA exclusion period to 0.625 ms before the next ACL connection event.
+The time available for a test after an ACL connection event is from the end of the OTA exclusion period to the guard time before the next ACL connection event.
+The guard time is at least 625 µs.
 For receiver tests and continuous transmitter tests (constant carrier or back-to-back), as many hopping intervals as possible are fitted in this time.
-For the best result, the hopping interval should not be longer than this time, that is the ACL connection interval minus the exclusion period minus 0.625 ms.
+For the best result, the hopping interval should not be longer than this time, that is the ACL connection interval minus the exclusion period minus the guard time.
 This can also be achieved by updating the ACL connection interval.
 With a longer hopping interval, the time spent on each frequency is not guaranteed to match the hopping interval.
 This setting has no effect while frequency hopping is disabled.
