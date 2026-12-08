@@ -6,12 +6,12 @@
 
 / {
 	soc {
-		lmac_rom_patch_addr: memory@3db190 {
-			reg = <0x3db190 25176>;
+		lmac_rom_patch_addr: memory@3daae0 {
+			reg = <0x3daae0 26176>;
 		};
 
-		umac_rom_patch_addr: memory@3e13f0 {
-			reg = <0x3e13f0 39946>;
+		umac_rom_patch_addr: memory@3e1120 {
+			reg = <0x3e1120 40666>;
 		};
 	};
 };
