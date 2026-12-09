@@ -9,6 +9,17 @@ Changelog
 
 All the notable changes to this project are documented on this page.
 
+nRF Connect SDK v3.4.4
+**********************
+
+Bug fixes
+=========
+* Fixed a rare issue where the controller could restart scanning after the host had disabled it.
+  This could happen when the host disabled scanning after the LE Create Connection Cancel command, before it received the LE Connection Complete event for the cancelled connection.
+  The controller would then reject the next scan enable command with the error code Command Disallowed (0x0C). (DRGN-30452)
+* Fixed an issue where all Channel Sounding (CS) subevents could be aborted when the CS subevent length was close to an integer multiple of the ACL connection interval.
+  The controller could choose a CS event offset that causes the CS subevents to conflict with the anchoring ACL connection events. (DRGN-29858)
+
 nRF Connect SDK v3.4.3
 **********************
 
@@ -79,6 +90,7 @@ Added
 Changes
 =======
 
+* The Direct Test Mode is now :ref:`supported <nrf:software_maturity>` instead of experimental. (DRGN-27165)
 * The supported Bluetooth Core Specification version has been updated to v6.3.
   Multiple HCI fields have been renamed to align with the Bluetooth Core Specification v6.3 naming conventions (DRGN-28241).
 * The functions :c:func:`sdc_support_channel_sounding_initiator_role` and :c:func:`sdc_support_channel_sounding_reflector_role` have been deprecated.
