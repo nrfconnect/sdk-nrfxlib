@@ -21,18 +21,18 @@ When the SoC runs at its highest base clock frequency, the FLPR frequency is as 
 
    .. tab:: **nRF54L15**
       .. math::
-         \text{max_device_freq_hz}=128000000
+         max\_device\_freq\_hz=128000000
 
    .. tab:: **nRF54LM20**
       .. math::
-         \text{max_device_freq_hz}=128000000
+         max\_device\_freq\_hz=128000000
 
 A time quantum is the base unit for the configuration parameters.
 
 .. math::
 
-   \text{tq} = \left\lfloor \frac{\text{max_device_freq_hz}}
-        {\text{nrf_scan_timing_t.prescaler} \cdot \text{desired_baud_rate}} \right\rceil
+   num\_tq\_per\_bit = \left\lfloor \frac{max\_device\_freq\_hz}
+        {prescaler \cdot desired\_baud\_rate} \right\rceil
 
 
 The timing segments make up each transmitted bit.
@@ -40,7 +40,7 @@ The total number of time quanta in each transmitted bit is calculated as follows
 
 .. math::
 
-   \text{num_tq_per_bit} = 1 + \text{prop_seg} + \text{phase_seg1} + \text{phase_seg2}
+   num\_tq\_per\_bit = 1 + prop\_seg + phase\_seg1 + phase\_seg2
 
 Timing constraints
 ******************
