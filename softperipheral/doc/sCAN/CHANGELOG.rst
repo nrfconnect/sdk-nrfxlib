@@ -17,19 +17,17 @@ See the list of changes for the current release.
 
 * Added:
 
-  * The ``NRF_SCAN_ERROR_ARBITRATION_LOST`` error type, reported by :c:func:`nrf_scan_get_status` when another node wins arbitration.
+  * The ``NRF_SCAN_ERROR_ARBITRATION_LOST`` error code from :c:func:`nrf_scan_get_status` when another node wins arbitration.
 
 * Updated:
 
-  * Fault confinement, which is now fully verified.
-    This includes the ``ERROR_WARNING``, ``ERROR_PASSIVE``, ``BUS_OFF`` state transitions and the ``BUS_OFF`` recovery.
-  * Documentation of the sCAN state definitions and of the ``ONESHOT`` and ``BUS_OFF`` behavior.
-    For details, see the :ref:`scan_limitations` page.
+  * Fault confinement is now fully verified, including ``NRF_SCAN_STATE_ERROR_WARNING``, ``NRF_SCAN_STATE_ERROR_PASSIVE``, and ``NRF_SCAN_STATE_BUS_OFF``, and recovery from bus-off.
+  * Limitations and behavioral documentation. See :ref:`scan_limitations`.
 
-* Bug fixes:
+* Fixed:
 
-  * Fixed the reporting of error status bits, so that arbitration loss is no longer reported as a generic protocol error.
-  * Fixed missed sCAN events when the VPR event flag was cleared before the interrupt handler read it.
+  * Arbitration loss is no longer reported as ``NRF_SCAN_ERROR_PROTOCOL``.
+  * Missed sCAN events when the VPR event flag was cleared before the IRQ handler read it.
 
 v0.1.0
 ******
