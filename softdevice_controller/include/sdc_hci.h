@@ -13,8 +13,8 @@
  *
  * The SoftDevice Controller HCI APIs are used to send HCI commands/data and receive
  * events/data to and from the SoftDevice Controller.
- * The HCI packet format is described in Core Spec Vol 4, Part E,
- * Section 5 HCI data formats.
+ * The HCI packet format is described in the Bluetooth Core Specification,
+ * i.e. in Core v5. Vol 2, Part E.
  * All APIs in this header file are expected to be called from the
  * same execution priority as @ref mpsl_low_priority_process.
  * Not doing so will lead to undefined behavior.
@@ -82,6 +82,11 @@ extern "C" {
  */
 #define HCI_ISO_TX_SDU_ARRIVAL_MARGIN_US 1000
 
+/** @brief Temporary define to return the command complete event immediately for the
+ * LE Set Periodic Advertising Response Data command.
+ */
+ #define SDC_HCI_PAWR_SYNC_RETURN_IMMEDIATELY 1
+
 typedef enum
 {
   SDC_HCI_MSG_TYPE_NONE = 0x00,
@@ -93,7 +98,7 @@ typedef enum
 /** @brief Send an HCI data packet to the SoftDevice Controller.
  *
  * @param[in] p_data_in  HCI ACL Data packet. The format is described in the
- *                       Bluetooth Core Spec Vol 4, Part E, Section 5.4.2 HCI ACL Data packets
+ *                       Bluetooth Core Specification, Vol 4, Part E, 5.4.2 HCI ACL Data packets
  *
  * @retval 0              Success
  * @retval -NRF_EINVAL    Invalid input
@@ -106,7 +111,7 @@ int32_t sdc_hci_data_put(uint8_t const * p_data_in);
  * further processed.
  *
  * @param[in] p_data_in  HCI ISO Data packet. The format is described in the
- *                       Bluetooth Core Spec Vol 4, Part E, Section 5.4.5 HCI ISO Data packets
+ *                       Bluetooth Core Specification, Vol 4, Part E, 5.4.5 HCI ISO Data packets
  *
  * @retval 0              Success
  * @retval -NRF_EINVAL    Invalid input

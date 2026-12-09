@@ -144,20 +144,8 @@ extern "C" {
 /** @brief Default number of extended feature pages that can be stored in the controller. */
 #define SDC_DEFAULT_EXTENDED_FEATURE_PAGE_COUNT 10
 
-/** @brief Default size (in octets) of a UTP HCI buffer. */
-#define SDC_DEFAULT_UTP_HCI_BUFFER_SIZE 256
-
-/** @brief Default size (in octets) of a UTP OTA buffer. */
-#define SDC_DEFAULT_UTP_OTA_BUFFER_SIZE 64
-
 /** @brief Size of build revision array in bytes. */
 #define SDC_BUILD_REVISION_SIZE 20
-
-/** @brief Default number of decision instructions tests that can be stored in the controller.
- *
- * The Core Specification requires the Controller to support at least 8 tests.
- */
-#define SDC_DEFAULT_SCAN_DECISION_INSTRUCTIONS_COUNT 8
 
 /**
  * @defgroup sdc_mem_defines Memory requirement defines
@@ -171,8 +159,8 @@ extern "C" {
  */
 
 /** @brief Auxiliary defines, not to be used outside of this file. */
-#define __MEM_MINIMAL_CENTRAL_LINK_SIZE    803
-#define __MEM_MINIMAL_PERIPHERAL_LINK_SIZE 883
+#define __MEM_MINIMAL_CENTRAL_LINK_SIZE    811
+#define __MEM_MINIMAL_PERIPHERAL_LINK_SIZE 931
 #define __MEM_TX_BUFFER_OVERHEAD_SIZE 15
 #define __MEM_RX_BUFFER_OVERHEAD_SIZE 15
 
@@ -216,23 +204,11 @@ extern "C" {
  */
 #define SDC_MEM_LE_POWER_CONTROL(num_links) ((num_links) > 0 ? (13 + (num_links) * 123) : 0)
 
-/** @brief Maximum memory required when supporting the extensions to LE Power Control.
- *
- * @param[in] num_links Total number of peripheral and central links supported.
- */
-#define SDC_MEM_LE_POWER_CONTROL_EXT(num_links) ((num_links) > 0 ? (12 + (num_links) * 36) : 0)
-
 /** @brief Maximum memory required when supporting subrating.
  *
  * @param[in] num_links Total number of peripheral and central links supported.
  */
 #define SDC_MEM_SUBRATING(num_links) ((num_links) > 0 ? (12 + (num_links) * 60) : 0)
-
-/** @brief Maximum memory required when supporting Channel Classification.
- *
- * @param[in] num_links Total number of peripheral and central links supported.
- */
-#define SDC_MEM_CHANNEL_CLASSIFICATION(num_links) ((num_links) > 0 ? (13 + (num_links) * 67) : 0)
 
 /** @brief Maximum memory required when supporting periodic advertising sync transfer.
  *
@@ -308,7 +284,7 @@ extern "C" {
  *
  * @param[in] buffer_count The number of periodic synchronization receive buffers.
  */
-#define SDC_MEM_PER_PERIODIC_SYNC(buffer_count) (254 + (buffer_count) * 278)
+#define SDC_MEM_PER_PERIODIC_SYNC(buffer_count) (261 + (buffer_count) * 279)
 
 /** Memory required per periodic sync when periodic sync with responses is supported.
  *
@@ -316,7 +292,7 @@ extern "C" {
  * @param[in] rx_buffer_count The number of buffers for receiving data.
  */
 #define SDC_MEM_PER_PERIODIC_SYNC_RSP(tx_buffer_count, rx_buffer_count) \
-    (420 + (tx_buffer_count) * 254 + (rx_buffer_count) * 278)
+    (686 + (tx_buffer_count - 1) * 254 + (rx_buffer_count) * 278)
 
 /** Memory required for the periodic adv list.
  *
@@ -327,8 +303,8 @@ extern "C" {
 /** @brief Auxiliary defines, not to be used outside of this file */
 #define __MEM_PER_PERIODIC_ADV_RSP_TX_BUFFER(max_tx_data_size) ((max_tx_data_size) + 5)
 #define __MEM_PER_PERIODIC_ADV_RSP_RX_BUFFER (282)
-#define __MEM_MINIMAL_PERIODIC_ADV_RSP_SET_SIZE_WITH_RX (188)
-#define __MEM_MINIMAL_PERIODIC_ADV_RSP_SET_SIZE_WITHOUT_RX (170)
+#define __MEM_MINIMAL_PERIODIC_ADV_RSP_SET_SIZE_WITH_RX (470)
+#define __MEM_MINIMAL_PERIODIC_ADV_RSP_SET_SIZE_WITHOUT_RX (166)
 #define __MEM_FOR_PERIODIC_ADV_RSP_FAILURE_REPORTING (224)
 #define __MEM_PER_ISO_PDU_POOL(count) ((count) > 0 ? (16 + (count) * 288) : 0)
 
@@ -398,32 +374,14 @@ extern "C" {
  * @param[in] step_mode3_supported Whether step mode3 is supported.
  */
 #define SDC_MEM_CS(count, max_antenna_paths_supported, step_mode3_supported) \
-     ((count) > 0 ? (13 + (count) * (4291 + __MEM_CS_ANTENNA_PATHS(max_antenna_paths_supported) \
+     ((count) > 0 ? (13 + (count) * (4283 + __MEM_CS_ANTENNA_PATHS(max_antenna_paths_supported) \
       + __MEM_CS_STEP_MODE3(step_mode3_supported))) : 0)
 
 /** @brief Maximum additional memory required to support Channel Sounding setup phase procedures.
  *
  * @param[in] count Total number of links (central + peripheral).
  */
-#define SDC_MEM_CS_SETUP_PHASE_LINKS(count) ((count) > 0 ? (11 + (count) * 379) : 0)
-
-/** @brief Maximum memory required when supporting decision-based advertising filtering while scanning.
- *
- * @param[in] num_tests Total number of decision instructions tests supported.
- */
-#define SDC_MEM_SCAN_DECISION_INSTRUCTIONS(num_tests) (17 + (num_tests) * 19)
-
-/** @brief Maximum memory required to support UTP over HCI.
- *
- * @param[in] buffer_size  Buffer size (in octets) of each of the two buffers of the UTP HCI session.
- */
-#define SDC_MEM_UTP_HCI(buffer_size) (38 + 2 * (buffer_size))
-
-/** @brief Maximum memory required to support UTP over the air (OTA).
- *
- * @param[in] buffer_size  Buffer size (in octets) of each of the two buffers of a UTP OTA session.
- */
-#define SDC_MEM_UTP_OTA(buffer_size) (38 + 2 * (buffer_size))
+#define SDC_MEM_CS_SETUP_PHASE_LINKS(count) ((count) > 0 ? (11 + (count) * 371) : 0)
 
 /** @} end of sdc_mem_defines */
 
@@ -516,10 +474,6 @@ enum sdc_cfg_type
     SDC_CFG_TYPE_CS_CFG,
     /** See @ref sdc_cfg_t::extended_feature_page_count */
     SDC_CFG_TYPE_EXTENDED_FEATURE_PAGE_COUNT,
-    /** See @ref sdc_cfg_t::scan_decision_instructions_count. */
-    SDC_CFG_TYPE_SCAN_DECISION_INSTRUCTIONS_COUNT,
-    /** See @ref sdc_cfg_t::utp_cfg. */
-    SDC_CFG_TYPE_UTP_CFG,
 };
 
 
@@ -650,28 +604,6 @@ typedef struct
      */
     uint8_t num_antennas_supported;
 } sdc_cfg_cs_cfg_t;
-
-
-typedef struct
-{
-    /** Data size (in octets) of each of the two buffers of the UTP HCI session.
-     *  Odd values are rounded up to the next even value.
-     *
-     *  Must not be 0 if @ref sdc_support_utp_hci() has been called. Ignored otherwise.
-     *
-     *  Default: @ref SDC_DEFAULT_UTP_HCI_BUFFER_SIZE.
-     */
-    uint16_t hci_buffer_size;
-    /** Data size (in octets) of each of the two buffers of a UTP OTA session.
-     *  Odd values are rounded up to the next even value.
-     *
-     *  Must not be 0 if @ref sdc_support_utp_ota_central() or @ref sdc_support_utp_ota_peripheral()
-     *  has been called. Ignored otherwise.
-     *
-     *  Default: @ref SDC_DEFAULT_UTP_OTA_BUFFER_SIZE.
-     */
-    uint16_t ota_buffer_size;
-} sdc_cfg_utp_cfg_t;
 
 
 /** @brief SoftDevice Controller configuration.  */
@@ -817,22 +749,6 @@ typedef union
      * Default: @ref SDC_DEFAULT_EXTENDED_FEATURE_PAGE_COUNT.
      */
     uint8_t extended_feature_page_count;
-    /** Configures the maximum number of decision instructions tests that can be stored in the
-     *  controller when supporting decision-based advertising filtering while scanning.
-     *
-     *  The Core Specification requires the Controller to support at least 8 tests.
-     *  At most 5 of the tests can be on the Resolvable Tag. The
-     *  HCI_LE_Set_Decision_Instructions command returns Unsupported Feature or Parameter Value
-     *  when given more.
-     *
-     *  Default: @ref SDC_DEFAULT_SCAN_DECISION_INSTRUCTIONS_COUNT.
-     */
-    uint8_t scan_decision_instructions_count;
-    /** Configures the UTP sessions.
-     *
-     *  Default: See @ref sdc_cfg_utp_cfg_t.
-     */
-    sdc_cfg_utp_cfg_t utp_cfg;
 } sdc_cfg_t;
 
 
@@ -956,7 +872,7 @@ int32_t sdc_default_tx_power_set(int8_t requested_power_level);
 
 /** @brief Set antenna switch callback used by Channel Sounding
  *
- * @param[in] antenna_switch_cb Antenna Switching callback used to control an antenna switch
+ * @param[in] antenna_switch_cb Antenna Switching callback used to control an antennna switch
  *                              in the case of a multiantenna application. May be NULL if no
  *                              antenna switching is needed. See
  *                              @ref sdc_cfg_cs_cfg_t::num_antennas_supported.
@@ -1307,20 +1223,6 @@ void sdc_support_le_power_control_central(void);
  */
 void sdc_support_le_power_control_peripheral(void);
 
-/** @brief Support the extensions to LE Power Control
- *
- * After this API is called, the controller will support the vendor-specific HCI command
- * @ref sdc_hci_cmd_vs_power_control_ext_command() and its sub-commands.
- *
- * @note The application is required to call @ref sdc_support_le_power_control_central() or
- *       @ref sdc_support_le_power_control_peripheral() as well.
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_le_power_control_ext(void);
-
 /** @brief Support LE Path Loss Monitoring
  *
  * After this API is called, the controller will support the HCI commands
@@ -1505,23 +1407,6 @@ void sdc_support_bis_sink(void);
  */
 void sdc_support_qos_channel_survey(void);
 
-/** @brief Support channel index in advertising reports for legacy advertising PDUs
- *
- * After this API is called, the controller appends one octet containing the
- * advertising channel index of the received legacy advertising PDU:
- * - after RSSI in LE Advertising Report events.
- * - after Data in LE Extended Advertising Report events that have the
- *   legacy advertising PDU bit set in Event_Type.
- *
- * LE Extended Advertising Report events for extended advertising PDUs are
- * not changed.
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_chan_idx_in_adv_report(void);
-
 /** @brief Support Connection Subrating for central role
  *
  * After this API is called, the controller will support the HCI commands
@@ -1549,36 +1434,6 @@ void sdc_support_connection_subrating_central(void);
  *       it is called at the right time.
  */
 void sdc_support_connection_subrating_peripheral(void);
-
-/** @brief Support Channel Classification for central role.
- *
- * After this API is called, the controller will support the HCI commands
- * related to Channel Classification.
- *
- * @note The application is required to call both @ref sdc_support_channel_classification_central()
- *       and @ref sdc_support_channel_classification_peripheral()
- *       if both central and peripheral roles are supported.
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_channel_classification_central(void);
-
-/** @brief Support Channel Classification for peripheral role.
- *
- * After this API is called, the controller will support the HCI commands
- * related to Channel Classification.
- *
- * @note The application is required to call both @ref sdc_support_channel_classification_central()
- *       and @ref sdc_support_channel_classification_peripheral()
- *       if both central and peripheral roles are supported.
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_channel_classification_peripheral(void);
 
 /** @brief Support Extended Feature Set
  *
@@ -1854,103 +1709,6 @@ void sdc_support_direct_test_mode(void);
  *       it is called at the right time.
  */
 void sdc_support_flushable_acl_data(void);
-
-/** @brief Support MPSL COEX within SDC.
- *
- * After this API is called, the controller will use methods from the MPSL COEX API.
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_mpsl_coex(void);
-
-/** @brief Support MPSL FEM within SDC.
- *
- * After this API is called, the controller will use methods from the MPSL FEM API.
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_mpsl_fem(void);
-
-/** @brief Support Decision Based Advertising Filtering for the scanner.
- *
- * After this API is called, the controller will support the HCI commands
- * related to Decision Based Advertising Filtering.
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_decision_scan(void);
-
-/** @brief Support Decision Based Advertising Filtering for the advertiser.
- *
- * After this API is called, the controller will support the HCI commands
- * related to Decision Based Advertising Filtering.
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_decision_adv(void);
-
-/** @brief Support Unified Test Protocol (UTP) over HCI.
- *
- * After this API is called, the controller will support the HCI command
- * @ref sdc_hci_cmd_le_utp_send().
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_utp_hci(void);
-
-/** @brief Support Unified Test Protocol (UTP) over the air (OTA) for the central role.
- *
- * After this API is called, the controller will support the HCI command
- * @ref sdc_hci_cmd_le_enable_utp_ota().
- *
- * @note The application is required to call both @ref sdc_support_utp_ota_central()
- *       and @ref sdc_support_utp_ota_peripheral() if both central and peripheral roles are to
- *       support UTP OTA.
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_utp_ota_central(void);
-
-/** @brief Support Unified Test Protocol (UTP) over the air (OTA) for the peripheral role.
- *
- * After this API is called, the controller will support the HCI command
- * @ref sdc_hci_cmd_le_enable_utp_ota().
- *
- * @note The application is required to call both @ref sdc_support_utp_ota_central()
- *       and @ref sdc_support_utp_ota_peripheral() if both central and peripheral roles are to
- *       support UTP OTA.
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_utp_ota_peripheral(void);
-
-/** @brief Support the Nordic vendor-specific additions to the Unified Test Protocol (UTP).
- *
- * After this API is called, the controller will support UTP_Set_Vendor_Specific_Data,
- * UTP_Vendor_Specific_Control and UTP_Report_Vendor_Specific_Data with the Nordic company ID.
- *
- * @note The application is also required to call at least one of @ref sdc_support_utp_hci(),
- *       @ref sdc_support_utp_ota_central() or @ref sdc_support_utp_ota_peripheral().
- *
- * @note This API must be called before @ref sdc_cfg_set() and @ref sdc_enable().
- *       Use @ref sdc_support_helper() with this function to make sure
- *       it is called at the right time.
- */
-void sdc_support_utp_vs(void);
 
 #ifdef __cplusplus
 }

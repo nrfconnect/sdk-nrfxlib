@@ -9,105 +9,11 @@ Changelog
 
 All the notable changes to this project are documented on this page.
 
-Main branch
-***********
-
-Added
-=====
-
-* :ref:`Experimental <nrf:software_maturity>` vendor-specific HCI command Power Control Ext Command, a command group for extensions to LE Power Control.
-  See :c:func:`sdc_hci_cmd_vs_power_control_ext_command` and :c:func:`sdc_support_le_power_control_ext`. (DRGN-30316)
-* :ref:`Experimental <nrf:software_maturity>` HCI VS Power Control Ext sub-command Set Conn Request Params.
-  See :c:func:`sdc_hci_cmd_vs_power_control_ext_command`, parameters :c:type:`sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_t` and sub-opcode :c:enumerator:`SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_SET_CONN_REQUEST_PARAMS`. (DRGN-30316)
-* :ref:`Experimental <nrf:software_maturity>` HCI VS Power Control Ext sub-command Set Conn TX Power Bounds.
-  See :c:func:`sdc_hci_cmd_vs_power_control_ext_command`, parameters :c:type:`sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_t` and sub-opcode :c:enumerator:`SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_SET_CONN_TX_POWER_BOUNDS`. (DRGN-30316)
-* :ref:`Experimental <nrf:software_maturity>` HCI VS Power Control Ext sub-command Rsp Report Enable and the HCI VS event :c:type:`sdc_hci_subevent_vs_power_control_rsp_report_t`.
-  See :c:func:`sdc_hci_cmd_vs_power_control_ext_command`, parameters :c:type:`sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_t` and sub-opcode :c:enumerator:`SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_RSP_REPORT_ENABLE`. (DRGN-30316)
-* The vendor-specific HCI command DTM Command, a command group for all vendor-specific DTM operations.
-  See :c:func:`sdc_hci_cmd_vs_dtm_command`. (DRGN-28862)
-* The HCI VS DTM sub-command Test End.
-  It is functionally identical to the standard HCI_LE_Test_End command, except that it returns the number of packets transmitted when used to end a transmitter test.
-  See :c:func:`sdc_hci_cmd_vs_dtm_command`, parameters :c:type:`sdc_hci_cmd_vs_dtm_test_end_t` and sub-opcode :c:enumerator:`SDC_HCI_VS_DTM_COMMAND_OPCODE_TEST_END`. (DRGN-28862)
-* The HCI VS DTM sub-command Transmitter Carrier Test, to replace the pre-existing standalone HCI VS Transmitter Carrier Test command.
-  See :c:func:`sdc_hci_cmd_vs_dtm_command`, parameters :c:type:`sdc_hci_cmd_vs_dtm_transmitter_carrier_test_t` and sub-opcode :c:enumerator:`SDC_HCI_VS_DTM_COMMAND_OPCODE_TRANSMITTER_CARRIER_TEST`. (DRGN-28862)
-* :ref:`Experimental <nrf:software_maturity>` support for Channel Sounding (CS) Security Requirements.
-  The following HCI commands now have :ref:`Experimental <nrf:software_maturity>` support:
-
-    * ``LE CS Set Default Security Requirements``
-    * ``LE CS Set Security Requirements``
-
-* :c:func:`sdc_support_mpsl_fem` and :c:func:`sdc_support_mpsl_coex`
-  The application must now call these APIs to enable FEM or coex integration.
-  This allows applications to reduce the NVM usage of SDC when these features are not required.
-  Applications implementing MPSL coexistence without enabling :kconfig:option:`CONFIG_MPSL_CX` will now need to enable :kconfig:option:`CONFIG_BT_CTLR_SDC_MPSL_COEX`. (DRGN-29256)
-* :ref:`Experimental <nrf:software_maturity>` support for the Channel Classification feature and the LE Read and Write AFH Channel Assessment Mode HCI commands.
-  Autonomous channel assessment is not supported. (DRGN-27485)
-* :ref:`Experimental <nrf:software_maturity>` vendor-specific HCI command for the central role to enable or disable channel classification reporting on an ACL connection: :c:func:`sdc_hci_cmd_vs_channel_reporting_enable`. (DRGN-27485)
-* :ref:`Experimental <nrf:software_maturity>` support for the Decision Based Advertising Filtering feature. (DRGN-21221)
-* Support for appending the advertising channel index to advertising reports for legacy advertising PDUs.
-  The channel index is appended after ``RSSI`` in LE Advertising Report events, and after ``Data`` in LE Extended Advertising Report events for legacy advertising PDUs.
-  See :c:func:`sdc_support_chan_idx_in_adv_report`. (DRGN-29397)
-* :ref:`Experimental <nrf:software_maturity>` support for a vendor-specific minimum connection event length mode.
-  This enables lower connection intervals and event lengths.
-  See :c:func:`sdc_hci_cmd_vs_min_conn_event_length_mode_enable`. (DRGN-27038)
-* :ref:`Experimental <nrf:software_maturity>` support for the Unified Test Protocol (UTP) over HCI and over-the-air (OTA) transports.
-  The following HCI commands and events now have :ref:`Experimental <nrf:software_maturity>` support:
-
-    * ``LE UTP Send``
-    * ``LE Enable UTP OTA``
-    * ``LE UTP Receive``
-
-  See :c:func:`sdc_support_utp_hci`, :c:func:`sdc_support_utp_ota_central`, :c:func:`sdc_support_utp_ota_peripheral`, and :c:enumerator:`SDC_CFG_TYPE_UTP_CFG`.
-  Nordic vendor-specific UTP additions can be enabled using :c:func:`sdc_support_utp_vs`. (DRGN-30387)
-
-Changes
-=======
-
-* Removed support for nRF52 series
-* The controller will now allow a connection interval below the minimum required for the negotiated data length by automatically limiting the current TX octets.
-  Previously, after updating data length to 251 bytes in each direction, the minimum connection interval was the time needed to TX and RX 251 bytes of data.
-  Now, the minimum connection interval is set to the time needed to TX 27 bytes and RX 251 bytes of data. (DRGN-24488)
-* The minimum supported connection intervals have been reduced for each device family.
-  For the nRF52, nRF53 and nRF54H families, the minimum supported interval is now 750 µs and for the nRF54L family, the minimum supported interval is now 625 µs. (DRGN-27710)
-* Changed the ramp-up behavior of the Channel Sounding Reflector. The SoftDevice Controller will now ramp up earlier in the T_IP2 period when possible.
-  This was done to allow for extra TX Phase settling time when the T_IP2 is sufficiently large, as allowed by the Core Specification.
-  The SoftDevice Controller will add extra ramp-up time up to a total of 40 additional µs.
-  With an initial ramp-up time of 20 µs, this means that a T_IP2 greater than 60 µs will not increase the TX Phase settling time further.
-  This change will lead to increased power usage on the Reflector when using T_IP2 greater than 20 µs. (DRGN-29194)
-* Deprecated the vendor-specific HCI command Transmitter Carrier Frequency Test, as it has been added as a subcommand to the new HCI VS DTM command.
-  See the "Added" section for details. (DRGN-28862)
-* The :c:func:`sdc_hci_cmd_le_periodic_adv_create_sync` function now returns the error code ``0x11`` if ``Sync_CTE_Type`` is not ``0``. (DRGN-27655)
-* When a central connection uses subrating, the controller now schedules other concurrent roles around the subrated connection events only.
-  This change improves scheduling performance when multiple subrated connections are active. (DRGN-29752)
-* The controller now always cancels peripheral latency if the last received packet contained a CRC error.
-  This makes it less likely that a control procedure packet containing an instant is missed. (DRGN-29906)
-* The LE Flushable ACL Data feature is now :ref:`supported <nrf:software_maturity>` instead of experimental. (DRGN-27485)
-* When the controller, acting as a central, performs a connection update, the connection now keeps its position relative to the other central connections.
-  Previously, central connections had to be updated to new intervals in the order they were established to keep the configured event spacing.
-  They can now be updated in any order.
-  See the :ref:`connection_update_scheduling_and_timing` section for more details. (DRGN-29804)
+nRF Connect SDK v3.4.4
+**********************
 
 Bug fixes
 =========
-
-* Fixed an issue where the controller could reject valid Periodic Advertising with Responses parameters when ``Num_Subevents`` was set to ``1``. (DRGN-28994)
-* Fixed an issue where a connection could be lost when the peripheral received a Connection Subrate Update indication that increased peripheral latency and supervision timeout.
-  The peripheral could apply the new latency before the central had received the peripheral's acknowledgment, causing the peripheral to skip connection events and exceed the supervision timeout. (DRGN-29270)
-* Fixed an issue where the controller could set a sub-optimal base event in the ``LL_SUBRATE_IND`` PDU when initiating connection subrating.
-  This would only occur when the connection event counter was close to wrapping, and could cause overlapping multilink scheduling. (DRGN-29751)
-* Fixed an issue where the controller, acting as a central, could use an incorrect anchor point when a subrate factor greater than ``1`` was used and another conflicting role was running. (DRGN-29737)
-* Fixed an issue where the controller, acting as a central, would elevate scheduling priority for an extended period when sending a control procedure with an instant to a peripheral using a large peripheral latency. (DRGN-29680)
-* Fixed an issue where the controller, acting as a central, could fail to complete the LE Ping procedure before the authenticated payload timeout expired, causing an Authenticated Payload Timeout Expired event.
-  This could happen when the peripheral used peripheral latency and a short connection event length. (DRGN-30481)
-* Fixed an issue where the controller raised the scheduling priority of a connection for an extended period while waiting to initiate the LE Ping procedure.
-  This could cause other connections and roles to miss events.
-  The controller now raises the priority only in the last connection events before the authenticated payload timeout expires. (DRGN-30481)
-* Fixed an issue where the LE Enhanced Connection Complete event or the LE Extended Advertising Report event could report the identity address of a device in the resolving list instead of the address of the actual peer.
-  This could happen when scanning and initiating at the same time with different scan parameters. (DRGN-28181)
-* Fixed a rare issue where the controller, acting as an Isochronous Broadcaster, could transmit a BIGInfo with an invalid BIG offset.
-  This would only occur with an ISO interval longer than 245 ms. (DRGN-30055)
-* Fixed an issue where the controller would assert when calling the :c:func:`sdc_hci_cmd_vs_compat_mode_window_offset_set` function if the :kconfig:option:`CONFIG_BT_CTLR_SDC_ALLOW_PARALLEL_SCANNING_AND_INITIATING` Kconfig option was not enabled. (DRGN-30119)
-* Fixed a rare issue where the controller could assert or schedule central role events to overlap when a CIG or BIG was stopped while another central role, CIG, BIG, or periodic advertiser was being started or stopped. (DRGN-29804)
 * Fixed a rare issue where the controller could restart scanning after the host had disabled it.
   This could happen when the host disabled scanning after the LE Create Connection Cancel command, before it received the LE Connection Complete event for the cancelled connection.
   The controller would then reject the next scan enable command with the error code Command Disallowed (0x0C). (DRGN-30452)
@@ -119,7 +25,6 @@ nRF Connect SDK v3.4.3
 
 Bug fixes
 =========
-
 * Fixed an issue where the controller could assert when it was running a CS mode-0 step in the reflector role. (DRGN-30272)
 * Fixed an issue where the controller did not configure the CCM ``HEADERMASK`` or ``ADATAMASK`` for encrypted ACL connections.
   This could cause MIC verification failures on encrypted ACL reception if the register value was configured outside the controller. (DRGN-30499, DRGN-28923)
@@ -143,7 +48,6 @@ Changes
 
 Bug fixes
 =========
-
 * Fixed an issue where the controller, acting as a Periodic Advertising with Responses Scanner, could assert when responding in multiple response slots in the same subevent. (DRGN-29455)
 * Fixed an issue where the controller, acting as a Periodic Advertising with Responses Scanner, kept response data that was never transmitted because the periodic advertising synchronization was terminated or lost.
   The data could be transmitted on, or prevent responses on, a synchronization established afterwards. (DRGN-29455)
@@ -165,7 +69,7 @@ Bug fixes
 * Fixed a rare issue where the controller could assert when an ACL connection was terminated or lost while a CIS connection was active.
   This would only occur when ``NSE > 1`` and high CPU load delayed fetching the disconnection complete event for the CIS. (DRGN-29446)
 * Fixed an issue where a peripheral connection could drop when using peripheral latency and a supervision timer that allowed a few chances to receive when peripheral latency was applied. (DRGN-21703)
-* Fixed an issue where a connection could be lost when the peripheral received a Connection Subrate Update indication that increased peripheral latency and supervision timeout.``
+* Fixed an issue where a connection could be lost when the peripheral received a Connection Subrate Update indication that increased peripheral latency and supervision timeout.
   The peripheral could apply the new latency before the central had received the peripheral's acknowledgment, causing the peripheral to skip connection events and exceed the supervision timeout. (DRGN-29270)
 * Fixed an issue where the controller would not use a random delay for undirected advertisements when a high duty cycle advertiser had previously been started on the same advertising set. (DRGN-29306)
 * Fixed an issue where the controller could have a higher than expected packet loss rate as a BIS synchronized receiver in noisy environments. (DRGN-29320)
@@ -186,6 +90,7 @@ Added
 Changes
 =======
 
+* The Direct Test Mode is now :ref:`supported <nrf:software_maturity>` instead of experimental. (DRGN-27165)
 * The supported Bluetooth Core Specification version has been updated to v6.3.
   Multiple HCI fields have been renamed to align with the Bluetooth Core Specification v6.3 naming conventions (DRGN-28241).
 * The functions :c:func:`sdc_support_channel_sounding_initiator_role` and :c:func:`sdc_support_channel_sounding_reflector_role` have been deprecated.

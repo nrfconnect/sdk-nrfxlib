@@ -29,14 +29,6 @@ extern "C" {
 #include <stdint.h>
 #include <nrfx.h>
 
-/* The __deprecated macro is provided by Zephyr as a deprecation macro that is compatible with all
- * Zephyr toolchains. Define a fallback to keep the SDC Zephyr-independent, compatible with GCC-
- * and Clang-based compilers.
- */
-#ifndef __deprecated
-#define __deprecated __attribute__((deprecated))
-#endif /* __deprecated */
-
 /**
  * @defgroup HCI_TYPES Types
  * @{
@@ -61,8 +53,6 @@ enum sdc_hci_opcode_vs
     SDC_HCI_OPCODE_CMD_VS_ZEPHYR_WRITE_TX_POWER = 0xfc0e,
     /** @brief See @ref sdc_hci_cmd_vs_zephyr_read_tx_power(). */
     SDC_HCI_OPCODE_CMD_VS_ZEPHYR_READ_TX_POWER = 0xfc0f,
-    /** @brief See @ref sdc_hci_cmd_vs_dtm_command(). */
-    SDC_HCI_OPCODE_CMD_VS_DTM_COMMAND = 0xfc1f,
     /** @brief See @ref sdc_hci_cmd_vs_llpm_mode_set(). */
     SDC_HCI_OPCODE_CMD_VS_LLPM_MODE_SET = 0xfd01,
     /** @brief See @ref sdc_hci_cmd_vs_conn_update(). */
@@ -117,16 +107,10 @@ enum sdc_hci_opcode_vs
     SDC_HCI_OPCODE_CMD_VS_CONN_ANCHOR_POINT_UPDATE_EVENT_REPORT_ENABLE = 0xfd1f,
     /** @brief See @ref sdc_hci_cmd_vs_enable_periodic_adv_event_counter_reports(). */
     SDC_HCI_OPCODE_CMD_VS_ENABLE_PERIODIC_ADV_EVENT_COUNTER_REPORTS = 0xfd20,
-    /** @brief See @ref sdc_hci_cmd_vs_min_conn_event_length_mode_enable(). */
-    SDC_HCI_OPCODE_CMD_VS_MIN_CONN_EVENT_LENGTH_MODE_ENABLE = 0xfd21,
     /** @brief See @ref sdc_hci_cmd_vs_cs_params_set(). */
     SDC_HCI_OPCODE_CMD_VS_CS_PARAMS_SET = 0xfd22,
     /** @brief See @ref sdc_hci_cmd_vs_transmitter_carrier_test(). */
     SDC_HCI_OPCODE_CMD_VS_TRANSMITTER_CARRIER_TEST = 0xfd23,
-    /** @brief See @ref sdc_hci_cmd_vs_channel_reporting_enable(). */
-    SDC_HCI_OPCODE_CMD_VS_CHANNEL_REPORTING_ENABLE = 0xfd24,
-    /** @brief See @ref sdc_hci_cmd_vs_power_control_ext_command(). */
-    SDC_HCI_OPCODE_CMD_VS_POWER_CONTROL_EXT_COMMAND = 0xfd25,
 };
 
 /** @brief VS subevent Code values. */
@@ -140,12 +124,6 @@ enum sdc_hci_subevent_vs
     SDC_HCI_SUBEVENT_VS_CONN_ANCHOR_POINT_UPDATE_REPORT = 0x82,
     /** @brief See @ref sdc_hci_subevent_vs_periodic_adv_event_counter_report_t. */
     SDC_HCI_SUBEVENT_VS_PERIODIC_ADV_EVENT_COUNTER_REPORT = 0x84,
-    /** @brief See @ref sdc_hci_subevent_vs_channel_classification_report_t. */
-    SDC_HCI_SUBEVENT_VS_CHANNEL_CLASSIFICATION_REPORT = 0x87,
-    /** @brief See @ref sdc_hci_subevent_vs_channel_reporting_enable_complete_t. */
-    SDC_HCI_SUBEVENT_VS_CHANNEL_REPORTING_ENABLE_COMPLETE = 0x88,
-    /** @brief See @ref sdc_hci_subevent_vs_power_control_rsp_report_t. */
-    SDC_HCI_SUBEVENT_VS_POWER_CONTROL_RSP_REPORT = 0x89,
 };
 
 /** @brief CS Parameter Set types. */
@@ -157,16 +135,9 @@ enum sdc_hci_vs_cs_param_type
     SDC_HCI_VS_CS_PARAM_TYPE_CS_T_PM_SET = 0x01,
     /** @brief CS board distance offset params set. */
     SDC_HCI_VS_CS_PARAM_TYPE_CS_BOARD_DISTANCE_OFFSET_SET = 0x02,
-    SDC_HCI_VS_CS_PARAM_TYPE_MAX = 0x03,
-};
-
-/** @brief Command type for DTM meta commands. */
-enum sdc_hci_vs_dtm_command_opcode
-{
-    /** @brief DTM Test End command type. */
-    SDC_HCI_VS_DTM_COMMAND_OPCODE_TEST_END = 0x00,
-    /** @brief DTM Transmitter carrier frequency test command type. */
-    SDC_HCI_VS_DTM_COMMAND_OPCODE_TRANSMITTER_CARRIER_TEST = 0x01,
+    /** @brief CS voltage regulator mode set. */
+    SDC_HCI_VS_CS_PARAM_TYPE_CS_VREG_MODE_SET = 0x03,
+    SDC_HCI_VS_CS_PARAM_TYPE_MAX = 0x04,
 };
 
 /** @brief Peripheral latency disable/enable modes. */
@@ -178,17 +149,6 @@ enum sdc_hci_vs_peripheral_latency_mode
     SDC_HCI_VS_PERIPHERAL_LATENCY_MODE_DISABLE = 0x01,
     /** @brief Peripheral latency wait for ack. */
     SDC_HCI_VS_PERIPHERAL_LATENCY_MODE_WAIT_FOR_ACK = 0x02,
-};
-
-/** @brief Command sub-opcode for the LE Power Control extension commands. */
-enum sdc_hci_vs_power_control_ext_command_opcode
-{
-    /** @brief Set LE Power Control Request procedure parameters for a connection. */
-    SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_SET_CONN_REQUEST_PARAMS = 0x00,
-    /** @brief Set TX power bounds for a connection. */
-    SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_SET_CONN_TX_POWER_BOUNDS = 0x01,
-    /** @brief Power Control Response Report enable. */
-    SDC_HCI_VS_POWER_CONTROL_EXT_COMMAND_OPCODE_RSP_REPORT_ENABLE = 0x02,
 };
 
 /** @brief Set Event Start Task Handle Type. */
@@ -246,19 +206,11 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t cs_t_pm_length_us;
 } sdc_hci_vs_cs_t_pm_params_t;
 
-/** @brief VS DTM HCI Command. */
+/** @brief CS voltage regulator mode. */
 typedef struct __PACKED __ALIGN(1)
 {
-    /** @brief Command sub-opcode. @ref sdc_hci_vs_dtm_command_opcode. */
-    uint8_t sub_opcode;
-} sdc_hci_vs_dtm_command_header_t;
-
-/** @brief VS LE Power Control extension HCI Command Header. */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
-    uint8_t sub_opcode;
-} sdc_hci_vs_power_control_ext_command_header_t;
+    uint8_t cs_vreg_mode_enable_ldo;
+} sdc_hci_vs_cs_vreg_mode_params_t;
 
 /** @brief Zephyr Static Address type. */
 typedef struct __PACKED __ALIGN(1)
@@ -397,120 +349,6 @@ typedef struct __PACKED __ALIGN(1)
     uint16_t pa_event_counter;
 } sdc_hci_subevent_vs_periodic_adv_event_counter_report_t;
 
-/** @brief Channel Classification Report Event.
- *
- * This vendor-specific event is used to report channel classification information
- * received from the peer on the ACL connection identified by the Connection_Handle
- * parameter.
- *
- * The Controller will generate this event when the Central receives an
- * LL_CHANNEL_STATUS_IND PDU from the Peripheral during the Channel Classification
- * Reporting procedure. See Core Specification, Vol 6, Part B, Section 5.1.22.
- *
- * The Channel_Classification parameter contains the data channel classification
- * reported by the Peripheral. Its format is the same as the Channel_Classification
- * field in the LL_CHANNEL_STATUS_IND PDU. See Core Specification, Vol 6, Part B,
- * Section 2.4.2.39.
- *
- * This event is only generated on the Central. Channel classification reporting
- * has to be enabled using @ref sdc_hci_cmd_vs_channel_reporting_enable before this event
- * can be received.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief Connection handle corresponding to the connection that received the channel
-     *         classification.
-     */
-    uint16_t conn_handle;
-    /** @brief Data channel classification reported by the Peripheral. This parameter contains 37
-     *         2-bit fields, little-endian packed. The nth such field (in the range 0 to 36)
-     *         contains the value for the link layer channel index n. Unknown = 0, Good = 1,
-     *         Reserved = 2, Bad = 3. The most significant bits are reserved and will be set to 0.
-     */
-    uint8_t channel_classification[10];
-} sdc_hci_subevent_vs_channel_classification_report_t;
-
-/** @brief Channel Reporting Enable Complete.
- *
- * This vendor-specific event is used to indicate that the Channel Classification Enable
- * Link Layer procedure has completed on the ACL connection identified by the
- * Connection_Handle parameter.
- *
- * The Controller shall generate this event when the Central has completed the Channel
- * Classification Enable procedure by sending an LL_CHANNEL_REPORTING_IND PDU to the
- * Peripheral and receiving the Link Layer acknowledgment. See Core Specification,
- * Vol 6, Part B, Section 5.1.21.
- *
- * The Status parameter indicates whether the procedure completed successfully. If the
- * Peripheral does not support the Channel Classification feature, Status shall indicate
- * Unsupported Remote Feature (0x1A).
- *
- * This event is only generated on the Central. It is generated after the
- * HCI_VS_Channel_Reporting_Enable command has been issued
- * using @ref sdc_hci_cmd_vs_channel_reporting_enable.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    uint8_t status;
-    uint16_t conn_handle;
-} sdc_hci_subevent_vs_channel_reporting_enable_complete_t;
-
-/** @brief Power Control Response Report Event.
- *
- * The HCI_VS_power_control_rsp_report event reports the content of LL_POWER_CONTROL_RSP for an
- * LE Power Control Request procedure that the host initiated, including the Acceptable Power
- * Reduction (APR) and the minimum and maximum power flags.
- *
- * The controller generates one event when a procedure that the host initiated with
- * @ref sdc_hci_cmd_vs_write_remote_tx_power or @ref sdc_hci_cmd_le_read_remote_transmit_power_level
- * completes, also when the peer rejected the request or does not support the procedure.
- *
- * The controller only generates HCI_VS_power_control_rsp_report events
- * if instructed to do so using the RSP_REPORT_ENABLE sub-command of
- * @ref sdc_hci_cmd_vs_power_control_ext_command.
- *
- * If the event is not pulled before the next procedure on the same connection completes,
- * it is overwritten.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief 0 if the peer responded with LL_POWER_CONTROL_RSP. Otherwise, the error code with
-     *         which the request failed, for example the reject reason from the peer, or Unsupported
-     *         Remote Feature if the peer does not support the procedure. The remaining parameters,
-     *         except for conn_handle, phy and requested_delta, are not valid if status is not 0.
-     */
-    uint8_t status;
-    /** @brief Connection handle of the connection the procedure was initiated on. */
-    uint16_t conn_handle;
-    /** @brief PHY bit number i.e. [1M, 2M, s8, s2] == [1, 2, 3, 4]. */
-    uint8_t phy;
-    /** @brief The adjustment, in dB, that the host requested the peer to apply to its TX power. 0
-     *         if the procedure was initiated with @ref
-     *         sdc_hci_cmd_le_read_remote_transmit_power_level.
-     */
-    int8_t requested_delta;
-    /** @brief The adjustment, in dB, that the peer applied to its TX power, from the Delta field in
-     *         LL_POWER_CONTROL_RSP. This can differ from requested_delta, for example if the peer
-     *         has reached its minimum or maximum power.
-     */
-    int8_t accepted_delta;
-    /** @brief The TX power of the peer in dBm after the adjustment, from the TxPower field in
-     *         LL_POWER_CONTROL_RSP. 126 means that the peer does not manage its TX power, and 127
-     *         means that it is not available.
-     */
-    int8_t peer_tx_power;
-    /** @brief The minimum and maximum power flags from LL_POWER_CONTROL_RSP. Bit 0 is set if the
-     *         peer's TX power is at its minimum. Bit 1 is set if the peer's TX power is at its
-     *         maximum.
-     */
-    uint8_t flags;
-    /** @brief The Acceptable Power Reduction (APR) from LL_POWER_CONTROL_RSP, in dB. It is how much
-     *         more the receiving device may reduce its TX power. 255 means that the peer could not
-     *         determine it.
-     */
-    uint8_t apr;
-} sdc_hci_subevent_vs_power_control_rsp_report_t;
-
 /** @} end of HCI_EVENTS */
 
 /**
@@ -632,61 +470,6 @@ typedef struct __PACKED __ALIGN(1)
     int8_t selected_tx_power;
 } sdc_hci_cmd_vs_zephyr_read_tx_power_return_t;
 
-/** @brief DTM Test End with Transmitted Packet Count command parameter(s).
- *
- * This vendor specific command is used to stop any test which is in progress. The Num_Packets is an
- * unsigned number and contains the number of received packets if a receiver test is in progress,
- * or the number of transmitted packets if a transmitter test is in progress.
- *
- * It is functionally identical to the LE Test End command, except that it will return the number of
- * transmitted packets if a transmitter test is in progress, whereas the LE Test End command returns
- * 0x0000 in this case.
- *
- * Event(s) generated (unless masked away):
- *
- * When the command has completed, an HCI_Command_Complete event shall be generated.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    sdc_hci_vs_dtm_command_header_t header;
-} sdc_hci_cmd_vs_dtm_test_end_t;
-
-/** @brief DTM Test End with Transmitted Packet Count return parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    uint16_t num_packets;
-} sdc_hci_cmd_vs_dtm_test_end_return_t;
-
-/** @brief DTM Transmitter carrier frequency test command parameter(s).
- *
- * This command extends Bluetooth DTM commands.
- * This command is used to start a test where the IUT generates an unmodulated constant carrier
- * wave.
- * The Controller shall transmit at the power level indicated by the TX_Power_Level parameter.
- *
- * The TX_Channel specifies the RF channel to be used by the transmitter.
- *
- * The TX_Power_Level parameter specifies the transmit power level to be used by
- * the transmitter. If the parameter is set to a value other than 0x7E or 0x7F, then the
- * Controller shall make the requested change or shall make the nearest change that it is
- * capable of doing.
- * TX_Power_Level is a signed integer value in dBm.
- * 0x7E sets transmitter to minimum transmit power level.
- * 0x7F sets transmitter to maximum transmit power level.
- *
- * HCI LE Test End command should be used to stop the transmitter carrier frequency test.
- *
- * Event(s) generated (unless masked away):
- * When the HCI_LE_Transmitter_Test command has completed, an
- * HCI_Command_Complete event shall be generated.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    sdc_hci_vs_dtm_command_header_t header;
-    uint8_t tx_channel;
-    int8_t tx_power_level;
-} sdc_hci_cmd_vs_dtm_transmitter_carrier_test_t;
-
 /** @brief Set Low Latency Packet Mode command parameter(s). */
 typedef struct __PACKED __ALIGN(1)
 {
@@ -704,7 +487,7 @@ typedef struct __PACKED __ALIGN(1)
      *         1,000 us steps are also accepted.
      */
     uint32_t conn_interval_us;
-    /** @brief Peripheral latency for the connection in number of connection events. */
+    /** @brief Slave latency for the connection in number of connection events. */
     uint16_t conn_latency;
     /** @brief Supervision timeout for the LE Link in 10 ms units. Range 100 ms to 32 s. */
     uint16_t supervision_timeout;
@@ -983,12 +766,6 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t enable;
 } sdc_hci_cmd_vs_enable_periodic_adv_event_counter_reports_t;
 
-/** @brief Enable the minimum connection event length mode command parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    uint8_t enable;
-} sdc_hci_cmd_vs_min_conn_event_length_mode_enable_t;
-
 /** @brief Set custom control parameters for CS command parameter(s). */
 typedef struct __PACKED __ALIGN(1)
 {
@@ -999,6 +776,7 @@ typedef struct __PACKED __ALIGN(1)
         sdc_hci_vs_cs_event_length_params_t cs_event_length_params;
         sdc_hci_vs_cs_t_pm_params_t cs_t_pm_params;
         sdc_hci_vs_cs_board_distance_offset_params_t cs_board_distance_offset_params;
+        sdc_hci_vs_cs_vreg_mode_params_t cs_vreg_mode_params;
     } cs_param_data;
 } sdc_hci_cmd_vs_cs_params_set_t;
 
@@ -1008,189 +786,6 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t tx_channel;
     int8_t tx_power_level;
 } sdc_hci_cmd_vs_transmitter_carrier_test_t;
-
-/** @brief Enable channel classification reporting on a connection command parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief Connection handle of the ACL connection. */
-    uint16_t conn_handle;
-    /** @brief 0x00: Disable channel classification reporting. 0x01: Enable channel classification
-     *         reporting. All other values are reserved for future use.
-     */
-    uint8_t enable;
-    /** @brief Minimum time between consecutive LL_CHANNEL_STATUS_IND PDUs, in units of 200 ms.
-     *         Valid range: 5 to 150 (1 second to 30 seconds).
-     */
-    uint8_t min_spacing;
-    /** @brief Maximum delay from a channel classification change until reporting, in units of 200
-     *         ms. Valid range: 5 to 150 (1 second to 30 seconds). Shall be greater than or equal to
-     *         Min_Spacing.
-     */
-    uint8_t max_delay;
-} sdc_hci_cmd_vs_channel_reporting_enable_t;
-
-/** @brief Power Control Response Report enable command parameter(s).
- *
- * This vendor specific command is used to enable or disable generation of
- * VS_Power_Control_Rsp_Report events. See @ref sdc_hci_subevent_vs_power_control_rsp_report_t.
- *
- * After HCI Reset, this feature is disabled.
- *
- * In order to use this command, @ref sdc_support_le_power_control_ext must be called.
- * Otherwise, the controller returns the Command Disallowed error.
- *
- * Event(s) generated (unless masked away):
- *
- * When the command has completed, an HCI_Command_Complete event shall be generated.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    sdc_hci_vs_power_control_ext_command_header_t header;
-    /** @brief Set to 1 to enable, 0 to disable, all other values are RFU. */
-    uint8_t enable;
-} sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_t;
-
-/** @brief Power Control Response Report enable return parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
-    uint8_t sub_opcode;
-} sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_return_t;
-
-/** @brief Set LE Power Control Request procedure parameters for a connection command parameter(s).
- *
- * This command sets the parameters used in LE Power Control Request
- * procedure by the Link Layer for a single connection.
- *
- * The parameters are the same as for @ref sdc_hci_cmd_vs_set_power_control_request_params,
- * which keeps setting them for the other connections. They are discarded when the
- * connection is terminated.
- *
- * In order to use this command, @ref sdc_support_le_power_control_ext must be called.
- * Otherwise, the controller returns the Command Disallowed error.
- *
- * Event(s) generated (unless masked away):
- *
- * When the command has completed, an HCI_Command_Complete event shall be generated.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    sdc_hci_vs_power_control_ext_command_header_t header;
-    /** @brief Connection handle of the connection to set the parameters for. */
-    uint16_t conn_handle;
-    /** @brief Enable or Disable controller initiated autonomous LE Power Control Request procedure.
-     */
-    uint8_t auto_enable;
-    /** @brief Enable or Disable received APR handling in controller during LE Power Control Request
-     *         procedure.
-     */
-    uint8_t apr_enable;
-    /** @brief The valid range is [0, 4095]. */
-    uint16_t beta;
-    /** @brief The lower limit of the RSSI golden range. The RSSI golden range is explained in Core
-     *         Specification, Vol 6, Part B, Section 5.1.17.1.
-     */
-    int8_t lower_limit;
-    /** @brief The upper limit of the RSSI golden range. */
-    int8_t upper_limit;
-    /** @brief Target RSSI level in dBm units when the average RSSI level is less than the lower
-     *         limit of RSSI Golden range.
-     */
-    int8_t lower_target_rssi;
-    /** @brief Target RSSI level in dBm units when the average RSSI level is greater than the upper
-     *         limit of RSSI Golden range.
-     */
-    int8_t upper_target_rssi;
-    /** @brief Duration in milliseconds to wait before initiating a new LE Power Control Request
-     *         procedure by the controller. 0 milliseconds value is an invalid value.
-     */
-    uint16_t wait_period_ms;
-    /** @brief Margin between APR value received from peer in LL_POWER_CONTROL_RSP PDU and actual
-     *         reduction in Transmit power that is applied locally. The applied decrease in local
-     *         Transmit power will be (received_apr - apr_margin) if received_apr > apr_margin,
-     *         otherwise no change.
-     */
-    uint8_t apr_margin;
-} sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_t;
-
-/** @brief Set LE Power Control Request procedure parameters for a connection return parameter(s).
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
-    uint8_t sub_opcode;
-} sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_return_t;
-
-/** @brief Set TX power bounds for a connection command parameter(s).
- *
- * This command sets the lowest and highest local TX power of a single connection.
- *
- * The bounds limit the changes of the local TX power that the peer requests with
- * LL_POWER_CONTROL_REQ, and the changes caused by the APR received from the peer.
- * A requested TX power that is not available is rounded towards the bound, not beyond it.
- * The bounds do not pull a TX power that is outside them back within them. If the TX power is
- * above the upper bound, a request for more power is ignored, and a request for less power is
- * applied. Below the lower bound, it is the other way around.
- * The bounds do not limit the TX power that the host sets, and do not change the TX power when
- * the command is issued.
- *
- * The minimum and maximum power flags in LL_POWER_CONTROL_RSP and LL_POWER_CHANGE_IND report the
- * bounds. They are updated when this command is issued, without sending LL_POWER_CHANGE_IND.
- *
- * The values are in dBm and include the RF path compensation, like the TX power reported to the
- * host. To remove the bounds, set min_tx_power to -127 and max_tx_power to 127.
- * The bounds apply to all PHYs of the connection and are discarded when it is terminated.
- *
- * If no supported TX power level is within the bounds, the controller returns the error code
- * Unsupported Feature or Parameter Value (0x11).
- *
- * In order to use this command, @ref sdc_support_le_power_control_ext must be called.
- * Otherwise, the controller returns the Command Disallowed error.
- *
- * Event(s) generated (unless masked away):
- *
- * When the command has completed, an HCI_Command_Complete event shall be generated.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    sdc_hci_vs_power_control_ext_command_header_t header;
-    /** @brief Connection handle of the connection to set the bounds for. */
-    uint16_t conn_handle;
-    /** @brief Lowest TX power in dBm. Must not be greater than max_tx_power. */
-    int8_t min_tx_power;
-    /** @brief Highest TX power in dBm. */
-    int8_t max_tx_power;
-} sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_t;
-
-/** @brief Set TX power bounds for a connection return parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
-    uint8_t sub_opcode;
-} sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_return_t;
-
-/** @brief VS Hidden Vs Dtm Command command parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief Command parameters (union of all sub-command parameter structs). */
-    union __PACKED __ALIGN(1) {
-        sdc_hci_vs_dtm_command_header_t header;
-        sdc_hci_cmd_vs_dtm_test_end_t test_end;
-        sdc_hci_cmd_vs_dtm_transmitter_carrier_test_t transmitter_carrier_test;
-    } command_parameters;
-} sdc_hci_cmd_vs_dtm_command_t;
-
-/** @brief VS Hidden Vs Power Control Ext Command command parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief Command parameters (union of all sub-command parameter structs). */
-    union __PACKED __ALIGN(1) {
-        sdc_hci_vs_power_control_ext_command_header_t header;
-        sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_t rsp_report_enable;
-        sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_t set_conn_request_params;
-        sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_t set_conn_tx_power_bounds;
-    } command_parameters;
-} sdc_hci_cmd_vs_power_control_ext_command_t;
 
 /** @} end of HCI_COMMAND_PARAMETERS */
 
@@ -1415,19 +1010,6 @@ uint8_t sdc_hci_cmd_vs_zephyr_write_tx_power(const sdc_hci_cmd_vs_zephyr_write_t
 uint8_t sdc_hci_cmd_vs_zephyr_read_tx_power(const sdc_hci_cmd_vs_zephyr_read_tx_power_t * p_params,
                                             sdc_hci_cmd_vs_zephyr_read_tx_power_return_t * p_return);
 
-/** @brief Vs Dtm Command. 
- *
- * @param[in]  p_params Input parameters (typed union of sub-commands).
- * @param[out] p_return Extra return parameters.
- * @param[out] p_return_length_out Length of the return parameters.
- *
- * @retval 0 if success.
- * @return Returns value between 0x01-0xFF in case of error.
- *         See Vol 2, Part D, Error for a list of error codes and descriptions.
- */
-uint8_t sdc_hci_cmd_vs_dtm_command(const sdc_hci_cmd_vs_dtm_command_t * p_params,
-                    void * p_return, uint8_t * p_return_length_out);
-
 /** @brief Set Low Latency Packet Mode.
  *
  * This command enables or disables Low Latency Packet Mode support.
@@ -1476,7 +1058,7 @@ uint8_t sdc_hci_cmd_vs_conn_update(const sdc_hci_cmd_vs_conn_update_t * p_params
  * controller
  * will extend the connection event as much as possible, if:
  * - Either of the peers has more data to send.
- *   See also: Core Spec Vol 6, Part B, Section 4.5.6
+ *   See also: Core v5.1, Vol 6, Part B, Section 4.5.6
  * - There are no conflicts with other concurrent links.
  *
  * A connection event can not be extended beyond the connection interval.
@@ -1531,8 +1113,6 @@ uint8_t sdc_hci_cmd_vs_qos_conn_event_report_enable(const sdc_hci_cmd_vs_qos_con
  * or before starting a connectable advertiser.
  *
  * The default event length is 7500 us.
- *
- * The configured value is retained after issuing an HCI Reset command.
  *
  * The event length may be set to a value that is shorter than the time needed
  * for a single packet pair on a given PHY.
@@ -1596,7 +1176,7 @@ uint8_t sdc_hci_cmd_vs_periodic_adv_event_length_set(const sdc_hci_cmd_vs_period
  * regardless of the requested peripheral latency. This option consumes the most power.
  *
  * In wait_for_ack mode, the peripheral will wake up on every connection event if
- * it has not received an ACK from the central for at least peripheral latency events.
+ * it has not received an ACK from the master for at least peripheral latency events.
  * This configuration may increase the power consumption in environments with a lot of radio
  * activity.
  *
@@ -1619,7 +1199,7 @@ uint8_t sdc_hci_cmd_vs_peripheral_latency_mode_set(const sdc_hci_cmd_vs_peripher
  * This command requests adjustment of radio transmit power level for a connected peer device.
  *
  * When this command is issued, the controller initiates Power Control Request procedure
- * (Core Spec Vol 6, Part B, Section 5.1.17) to request the change from the peer. The
+ * (Core_v5.3, Vol 6, Part B, Section 5.1.17) to request the change from the peer. The
  * peer responds with the actual transmit power level change and the controller reports
  * the change to the host with an event.
  *
@@ -1745,8 +1325,7 @@ uint8_t sdc_hci_cmd_vs_qos_channel_survey_enable(const sdc_hci_cmd_vs_qos_channe
  * APR value received from the peer in LL_POWER_CONTROL_RSP and the apr_margin parameter.
  *
  * When this command is issued, the controller stores the parameters and
- * uses them for the subsequent LE Power Control Request procedures across all the connections,
- * except those whose parameters have been set with @ref sdc_hci_cmd_vs_power_control_ext_command.
+ * uses them for the subsequent LE Power Control Request procedures across all the connections.
  *
  * After HCI Reset, all parameters are set to the default values.
  *
@@ -2198,36 +1777,6 @@ uint8_t sdc_hci_cmd_vs_conn_anchor_point_update_event_report_enable(const sdc_hc
  */
 uint8_t sdc_hci_cmd_vs_enable_periodic_adv_event_counter_reports(const sdc_hci_cmd_vs_enable_periodic_adv_event_counter_reports_t * p_params);
 
-/** @brief Enable the minimum connection event length mode.
- *
- * After this API is called, the controller will only allocate time to TX an empty packet in
- * the connection event.
- *
- * This allows smaller connection event length and connection interval values.
- * When enabled on the central, there is a chance to starve the peripheral of opportunities to
- * send data. This will happen if the central is consistently sending full length packets.
- * To avoid this, it is recommended to use @ref sdc_hci_cmd_vs_min_val_of_max_acl_tx_payload_set()
- * to set a value lower than 27 when possible to ensure the peripheral has time to send data.
- *
- * When enabled on the peripheral, @ref sdc_hci_cmd_vs_min_val_of_max_acl_tx_payload_set() will no
- * longer take effect and the peripheral will use the remaining time in a connection event
- * to send as much data as possible. If the central is consistently sending full length packets,
- * there is a chance the peripheral will be starved of time to send data.
- *
- * The configured value is retained after issuing an HCI Reset command.
- *
- * Event(s) generated (unless masked away):
- *
- * When the command has completed, an HCI_Command_Complete event shall be generated.
- *
- * @param[in]  p_params Input parameters.
- *
- * @retval 0 if success.
- * @return Returns value between 0x01-0xFF in case of error.
- *         See Vol 2, Part D, Error for a list of error codes and descriptions.
- */
-uint8_t sdc_hci_cmd_vs_min_conn_event_length_mode_enable(const sdc_hci_cmd_vs_min_conn_event_length_mode_enable_t * p_params);
-
 /** @brief Set custom control parameters for CS.
  *
  * Set various parameters for finer control of CS steps, events and procedures.
@@ -2277,7 +1826,13 @@ uint8_t sdc_hci_cmd_vs_min_conn_event_length_mode_enable(const sdc_hci_cmd_vs_mi
  *
  *   Note: Currently the distance offset is not applied to RTT measurements.
  *
- * The configured values are retained after issuing an HCI Reset command.
+ * If cs_param_type is SDC_HCI_VS_CS_PARAM_TYPE_CS_VREG_MODE_SET:
+ *   Set the voltage regulator mode used for CS procedures.
+ *   May not be supported on some platforms.
+ *   - 0x00 corresponds to DC/DC regulator. It is used by default. Provides the best power
+ * consumption
+ *   - 0x01 corresponds to LDO regulator. It provides worse power consumption but may improve some
+ * of RF characteristics.
  *
  * Event(s) generated (unless masked away):
  *
@@ -2292,9 +1847,6 @@ uint8_t sdc_hci_cmd_vs_min_conn_event_length_mode_enable(const sdc_hci_cmd_vs_mi
 uint8_t sdc_hci_cmd_vs_cs_params_set(const sdc_hci_cmd_vs_cs_params_set_t * p_params);
 
 /** @brief Transmitter carrier frequency test.
- *
- * @deprecated Use @ref sdc_hci_cmd_vs_dtm_command() with sub-opcode
- *             @ref SDC_HCI_VS_DTM_COMMAND_OPCODE_TRANSMITTER_CARRIER_TEST instead.
  *
  * This command extends Bluetooth DTM commands.
  * This command is used to start a test where the IUT generates an unmodulated constant carrier
@@ -2323,78 +1875,7 @@ uint8_t sdc_hci_cmd_vs_cs_params_set(const sdc_hci_cmd_vs_cs_params_set_t * p_pa
  * @return Returns value between 0x01-0xFF in case of error.
  *         See Vol 2, Part D, Error for a list of error codes and descriptions.
  */
-__deprecated uint8_t sdc_hci_cmd_vs_transmitter_carrier_test(const sdc_hci_cmd_vs_transmitter_carrier_test_t * p_params);
-
-/** @brief Enable channel classification reporting on a connection.
- *
- * This vendor-specific command is used to enable or disable Channel Classification
- * reporting for the ACL connection identified by the Connection_Handle parameter.
- *
- * The command initiates the Channel Classification Enable Link Layer procedure on the
- * Central by sending an LL_CHANNEL_REPORTING_IND PDU to the Peripheral. See Core
- * Specification, Vol 6, Part B, Section 5.1.21.
- *
- * When the Enable parameter is set to 0x01, the Peripheral shall report channel
- * classification information by initiating the Channel Classification Reporting
- * procedure (see Core Specification, Vol 6, Part B, Section 5.1.22). When the
- * Enable parameter is set to 0x00, the Peripheral shall not send channel
- * classification information.
- *
- * When reporting is enabled, the Min_Spacing and Max_Delay parameters configure the
- * minimum time between consecutive LL_CHANNEL_STATUS_IND PDUs and the maximum delay
- * from a channel classification change until reporting, respectively. Both parameters
- * are expressed in units of 200 ms. Valid values are in the range 5 to 150
- * (1 second to 30 seconds). Max_Delay shall be greater than or equal to Min_Spacing.
- *
- * When reporting is enabled, the Controller
- * generates @ref SDC_HCI_SUBEVENT_VS_CHANNEL_CLASSIFICATION_REPORT
- * events when an LL_CHANNEL_STATUS_IND PDU is received from the Peripheral.
- *
- * Errors:
- *
- * See Section 4.5.2 for a list of error types and descriptions.
- *
- * <pre>
- * Type   Condition                                                        Error code
- * MC     Connection_Handle does not identify a current ACL.               Unknown Connection
- *                                                                         Identifier (0x02)
- * MC     The local Controller is not the Central of the connection.       Command Disallowed
- *                                                                         (0x0C)
- * MC     The remote device does not support the Channel Classification    Unsupported Remote
- *        feature.                                                         Feature (0x1A)
- * MC     A Channel Classification Enable procedure is still in progress   Controller Busy
- *        on this connection.                                              (0x3A)
- * MC     Enable is greater than 0x01, or Min_Spacing or Max_Delay is      Invalid HCI Command
- *        out of range, or Max_Delay is less than Min_Spacing.             Parameters (0x12)
- * </pre>
- *
- * Event(s) generated (unless masked away):
- *
- * When the Controller receives the HCI_VS_Channel_Reporting_Enable command,
- * the Controller shall send the HCI_Command_Status event to the Host.
- * When the HCI_VS_Channel_Reporting_Enable command has completed, an
- * HCI_VS_Channel_Reporting_Enable_Complete event shall be generated.
- *
- * @param[in]  p_params Input parameters.
- *
- * @retval 0 if success.
- * @return Returns value between 0x01-0xFF in case of error.
- *         See Vol 2, Part D, Error for a list of error codes and descriptions.
- */
-uint8_t sdc_hci_cmd_vs_channel_reporting_enable(const sdc_hci_cmd_vs_channel_reporting_enable_t * p_params);
-
-/** @brief Vs Power Control Ext Command. 
- *
- * @param[in]  p_params Input parameters (typed union of sub-commands).
- * @param[out] p_return Extra return parameters.
- * @param[out] p_return_length_out Length of the return parameters.
- *
- * @retval 0 if success.
- * @return Returns value between 0x01-0xFF in case of error.
- *         See Vol 2, Part D, Error for a list of error codes and descriptions.
- */
-uint8_t sdc_hci_cmd_vs_power_control_ext_command(const sdc_hci_cmd_vs_power_control_ext_command_t * p_params,
-                    void * p_return, uint8_t * p_return_length_out);
+uint8_t sdc_hci_cmd_vs_transmitter_carrier_test(const sdc_hci_cmd_vs_transmitter_carrier_test_t * p_params);
 
 /** @} end of HCI_VS_API */
 
