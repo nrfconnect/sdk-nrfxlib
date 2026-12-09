@@ -62,7 +62,7 @@ For the nRF54H Series:
   * ``DPPIC132`` channel ``0``
   * ``IPCT130`` channel ``0``
 
-For the nRF54L and nRF71 Series:
+For the nRF54L Series:
   Interrupts:
 
   * ``GRTC`` channels ``7`` to ``11``, interrupt ``GRTC_3_IRQn``
@@ -102,10 +102,10 @@ On the nRF54L Series, the CPU clock frequency must be 128 MHz.
 
 .. _mpsl_lib_nrf54l_callbacks:
 
-nRF54L and nRF71 Series platform callbacks
-******************************************
+nRF54L Series platform callbacks
+********************************
 
-On the nRF54L and nRF71 Series, :file:`mpsl.h` declares low-latency hooks that your integration must define.
+On the nRF54L Series only, :file:`mpsl.h` declares low-latency hooks that your integration must define.
 MPSL calls them around time-critical scheduler or radio work so the platform can switch CPU power profile (including constant-latency / CONSTLAT when needed) and non-volatile memory (NVM / RRAM) latency settings in step.
 
 Use this single pair together:

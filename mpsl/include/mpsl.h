@@ -20,7 +20,6 @@
 extern "C" {
 #endif
 
-#include <stddef.h>
 #include <stdint.h>
 #include <stdbool.h>
 #include "nrfx.h"
@@ -101,35 +100,6 @@ void mpsl_uninit(void);
  */
 bool mpsl_is_initialized(void);
 
-/** @brief MPSL tokenized log handlers.
- *
- *  Registered with @ref mpsl_log_handlers_set().
- *  Structure includes multiple callbacks for formatted log messages
- *  with up to 3 formatted arguments.
- *
- *  @param[in] id      Unique log entry id. Consists of library id (3rd byte) and unique message id (two least significant bytes).
- *  @param[in] a0..a2  Captured argument words.
- */
-typedef struct mpsl_log_handlers {
-	void (*log0)(uint32_t id);
-	void (*log1)(uint32_t id, uint32_t a0);
-	void (*log2)(uint32_t id, uint32_t a0, uint32_t a1);
-	void (*log3)(uint32_t id, uint32_t a0, uint32_t a1, uint32_t a2);
-} mpsl_log_handlers_t;
-
-/** @brief Register the handlers for the log library
- *
- * When the log handlers are registered, MPSL and dependent libraries will call
- * functions provided in @p handlers.
- *
- * @param[in] handlers  The log handlers, or NULL to disable log forwarding.
- *                      The handlers are copied and stored internally.
- *
- * @retval 0           Success.
- * @retval -NRF_EPERM  This API must be called before @ref mpsl_init().
- */
-int32_t mpsl_log_handlers_set(const mpsl_log_handlers_t *handlers);
-
 /** @brief Obtain build revision
  *
  * The application must provide a buffer that is at least @ref MPSL_BUILD_REVISION_SIZE
@@ -194,7 +164,7 @@ void mpsl_calibration_timer_handle(void);
 /**
  * @defgroup mpsl_low_latency_callbacks MPSL low-latency callbacks
  *
- * Application-implemented callbacks invoked by MPSL on nRF54L and nRF71 Series devices.
+ * Application-implemented callbacks invoked by MPSL on nRF54L Series devices.
  * Use @ref mpsl_low_latency_acquire_callback before time-critical MPSL work
  * (for example around radio activity) and @ref mpsl_low_latency_release_callback
  * when that work is finished so the platform can relax NVM latency and related
@@ -222,19 +192,6 @@ void mpsl_calibration_timer_handle(void);
   */
  void mpsl_low_latency_release_callback(void);
  /** @} */
-
-/** @brief Optimized memory copy helper.
- *
- * Copy memory using MPSL's internal memcpy implementation.
- * This function is optimized for the MPSL target platform.
- *
- * @param[out] p_dest     Destination buffer.
- * @param[in]  p_src      Source buffer.
- * @param[in]  num_bytes  Number of bytes to copy.
- *
- * @return Pointer to @p p_dest.
- */
-void * mpsl_memcpy(void * restrict p_dest, const void * restrict p_src, size_t num_bytes);
 
 #ifdef __cplusplus
 }

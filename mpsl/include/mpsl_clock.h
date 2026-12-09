@@ -53,8 +53,8 @@ enum MPSL_CLOCK_LF_SRC
 /** @brief Default LF clock accuracy in parts per million (ppm). */
 #define MPSL_DEFAULT_CLOCK_ACCURACY_PPM  250
 
-/** @brief Worst LF clock accuracy allowed by the Core Spec Vol 6, Part B,
- *         Section 4.2.2 Sleep clock accuracy in parts per million (ppm).
+/** @brief Worst LF clock accuracy allowed by the BLUETOOTH CORE SPECIFICATION Version 6.0 | Vol 6, Part B
+ *         4.2.2 Sleep clock accuracy in parts per million (ppm).
  */
 #define MPSL_WORST_CLOCK_ACCURACY_PPM  500
 
@@ -157,6 +157,80 @@ typedef enum
   MPSL_CLOCK_EVT_MAX = 3,
 } mpsl_clock_evt_type_t;
 
+/** @brief High frequency clock callback.
+ *
+ * This callback will be called when the high frequency clock is started.
+ * It will be executed in the same execution priority as @ref mpsl_low_priority_process.
+ */
+typedef void (*mpsl_clock_hfclk_callback_t)(void);
+
+/** @brief Request the high frequency crystal oscillator.
+ * 
+ * @deprecated Use ::mpsl_clock_hfclk_src_request instead. This function will be removed in a future release.
+ *
+ * Will start the high frequency crystal oscillator, the startup time of the crystal varies
+ * and the ::mpsl_clock_hfclk_is_running function can be polled to check if it has started.
+ *
+ * @see mpsl_clock_hfclk_is_running
+ * @see mpsl_clock_hfclk_release
+ *
+ * @note Don't use this API if the integration layer of MPSL provides a driver that uses this function.
+ *       This is the case for applications in the nRF Connect SDK where there is a clock control driver
+ *       with a corresponding on/off manager.
+ *
+ * @note This API is not supported when an external clock driver has been registered.
+ *       See also @ref mpsl_clock_ctrl_source_register().
+ *
+ * @param[in] hfclk_started_callback Function to be called when the high frequency clock is started.
+ *                                   On nRF54L series SoCs the callback is called when the clock
+ *                                   has started and is stable (EVENT_XOTUNED has occurred).
+ *                                   The callback will be executed in the context as
+ *                                   @ref mpsl_low_priority_process.
+ * @retval 0  Success
+ */
+__attribute__((deprecated))
+int32_t mpsl_clock_hfclk_request(mpsl_clock_hfclk_callback_t hfclk_started_callback);
+
+/** @brief Releases the high frequency crystal oscillator.
+ * 
+ * @deprecated Use ::mpsl_clock_hfclk_src_release instead. This function will be removed in a future release.
+ *
+ * Indicates that the high frequency crystal oscillator is not needed by the application.
+ * MPSL may continue to use the high frequency clock if it is requested by protocol stacks.
+ * MPSL will automatically turn it off when it is no longer needed.
+ *
+ * @see mpsl_clock_hfclk_is_running
+ * @see mpsl_clock_hfclk_request
+ *
+ * @note Don't use this API if the integration layer of MPSL provides a driver that uses this function.
+ *       This is the case for applications in the nRF Connect SDK where there is a clock control driver
+ *       with a corresponding on/off manager.
+ *
+ * @note This API is not supported when an external clock driver has been registered.
+ *       See also @ref mpsl_clock_ctrl_source_register().
+ *
+ * @retval 0  Success
+ */
+__attribute__((deprecated))
+int32_t mpsl_clock_hfclk_release(void);
+
+/** @brief Checks if the high frequency crystal oscillator is running.
+ * 
+ * @deprecated Use ::mpsl_clock_hfclk_src_is_running instead. This function will be removed in a future release.
+ *
+ * @see mpsl_clock_hfclk_request
+ * @see mpsl_clock_hfclk_release
+ *
+ * @note This API is not supported when an external clock driver has been registered.
+ *       See also @ref mpsl_clock_ctrl_source_register().
+ *
+ * @param[out] p_is_running 1 if the external crystal oscillator is running, 0 if not.
+ *
+ * @retval 0  Success
+ */
+__attribute__((deprecated))
+int32_t mpsl_clock_hfclk_is_running(uint32_t * p_is_running);
+
 /** @brief Informs MPSL about the actual ramp-up time of the high-frequency crystal oscillator.
  *
  * @note Using a value smaller than the actual ramp-up time needed will cause asserts.
@@ -218,7 +292,7 @@ typedef void (*mpsl_clock_hfclk_request_callback_t)(mpsl_clock_evt_type_t evt_ty
  * @note On nRF54L series SoCs the callback is called when the clock
  *                                   has started and is stable (EVENT_XOTUNED has occurred).
  *                                   The callback will be executed in the context as
- *                                   @ref mpsl_low_priority_process.
+ *                                   @ref mpsl_low_priority_process. 
  */
 int32_t mpsl_clock_hfclk_src_request(mpsl_clock_hfclk_src_t src, mpsl_clock_hfclk_request_callback_t hfclk_started_callback);
 
@@ -272,7 +346,7 @@ typedef struct
    */
   int32_t (*lfclk_wait)(void);
 
-  /** @brief Pointer to function that triggers LFCLK calibration start
+  /** @brief Pointer to function that triggers LFCLK callibration start
    *
    * The function may used from high priority or low priority execution context.
    *
@@ -280,7 +354,7 @@ typedef struct
    */
   void (*lfclk_calibration_start)(void);
 
-  /** @brief Pointer to function that checks if LFCLK calibration is enabled
+  /** @brief Pointer to function that checks if LFCLK callibration is enabled
    *
    * The function may used from high priority or low priority execution context.
    *
@@ -399,12 +473,6 @@ int32_t mpsl_clock_ctrl_source_register(const mpsl_clock_lfclk_ctrl_source_t * p
  * @retval -NRF_EPERM      Clock control module is still initialized.
  */
 int32_t mpsl_clock_ctrl_source_unregister(void);
-
-/** @brief Temporary workaround required by some Nordic SDK configurations.
- *
- * @warning Not intended for application use.
- */
-void mpsl_clock_temp_hack(void);
 
 #ifdef __cplusplus
 }

@@ -30,12 +30,10 @@ typedef struct {
 
 /**@brief Array of documented MPSL asserts. */
 static const mpsl_assert_entry_t mpsl_assert_messages[] = {
-	{ 0, 0x4b7a, "Clock ctrl release" },
-	{ 0, 0x54ad, "HFXO failure" },
-	{ 0, 0x8ad8, "HFXO failure" },
-	{ 0, 0xdc71, "HFXO failure" },
-	{ 0, 0xde70, "Clock ctrl request" },
-	{ 0, 0xe1d8, "HFXO failure" },
+	{ 5, 1013, "HFXO failure" },
+	{ 67, 108, "HFXO failure" },
+	{ 183, 85, "HFXO failure" },
+	{ 188, 214, "HFXO failure" },
 };
 
 #ifdef __cplusplus
