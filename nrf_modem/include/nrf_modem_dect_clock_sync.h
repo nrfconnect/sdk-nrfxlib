@@ -253,6 +253,28 @@ enum nrf_modem_dect_clock_sync_pulse_direction {
 };
 
 /**
+ * @brief Clock synchronization reference output rate.
+ */
+enum nrf_modem_dect_clock_sync_ref_output_rate {
+	/**
+	 * @brief 1 pulse per second, 100 ms pulse width.
+	 */
+	NRF_MODEM_DECT_CLOCK_SYNC_REF_OUTPUT_RATE_1PPS = 0,
+	/**
+	 * @brief 10 pulses per second, 50 % duty cycle.
+	 */
+	NRF_MODEM_DECT_CLOCK_SYNC_REF_OUTPUT_RATE_10PPS = 1,
+	/**
+	 * @brief 100 pulses per second, 50 % duty cycle.
+	 */
+	NRF_MODEM_DECT_CLOCK_SYNC_REF_OUTPUT_RATE_100PPS = 2,
+	/**
+	 * @brief 1000 pulses per second, 50 % duty cycle.
+	 */
+	NRF_MODEM_DECT_CLOCK_SYNC_REF_OUTPUT_RATE_1000PPS = 3,
+};
+
+/**
  * @brief Enable external clock synchronization.
  *
  * The external clock signal is expected to be a 1 PPS (pulse-per-second) signal. When
@@ -341,6 +363,32 @@ int nrf_modem_dect_clock_sync_get_state(void);
  * @retval -NRF_ENOMEM Not enough shared memory for this request.
  */
 int nrf_modem_dect_clock_sync_enable_ref_output(void);
+
+/**
+ * @brief Enable external clock synchronization reference output with the given rate.
+ *
+ * When reference output is enabled, the modem outputs a signal on COEX1
+ * pin with the given rate as seen in modem internal time. At 1 PPS the output
+ * signal has 100 ms pulse width, at higher rates 50 % duty cycle.
+ *
+ * @ref nrf_modem_dect_clock_sync_enable_ref_output is the same as this function with
+ * @ref NRF_MODEM_DECT_CLOCK_SYNC_REF_OUTPUT_RATE_1PPS.
+ *
+ * To change the rate, disable the reference output first.
+ *
+ * This operation is performed asynchronously.
+ * Completion of this operation is indicated by the
+ * @ref NRF_MODEM_DECT_CLOCK_SYNC_EVT_ENABLE_REF_OUTPUT event.
+ *
+ * @param rate Output rate.
+ *
+ * @retval 0           Request was sent to modem.
+ * @retval -NRF_EPERM  The Modem library is not initialized.
+ * @retval -NRF_EFAULT No event handler is set.
+ * @retval -NRF_ENOMEM Not enough shared memory for this request.
+ */
+int nrf_modem_dect_clock_sync_enable_ref_output_rate(
+	enum nrf_modem_dect_clock_sync_ref_output_rate rate);
 
 /**
  * @brief Disable external clock synchronization reference output.

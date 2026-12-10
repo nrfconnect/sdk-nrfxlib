@@ -25,6 +25,8 @@ extern "C" {
 
 typedef void (*nrf_modem_os_rpc_signal_cb_t)(uint32_t ch, void *priv);
 
+typedef void (*nrf_modem_os_rpc_cellcore_reset_cb_t)(uint32_t resetreas);
+
 /**
  * @brief Parameters for configuring an nrf_modem rpc instance.
  *
@@ -159,6 +161,17 @@ int nrf_modem_os_rpc_cellcore_boot(void);
  * @return 0 on success, a negative errno otherwise.
  */
 int nrf_modem_os_rpc_cellcore_boot_bootloader(uint32_t loader_addr);
+
+/**
+ * @brief Set the callback invoked when IronSide SE reports a cellcore reset.
+ *
+ * The callback is invoked from interrupt context with the cellcore reset reason
+ * (RESETHUB.RESETREAS.DOMAIN[4]), which is zero when the reset was requested through
+ * RESETHUB. Pass NULL to clear the callback.
+ *
+ * @param cb Callback function, or NULL to clear.
+ */
+void nrf_modem_os_rpc_cellcore_reset_cb_set(nrf_modem_os_rpc_cellcore_reset_cb_t cb);
 
 /**
  * @brief Open an RPC instance.

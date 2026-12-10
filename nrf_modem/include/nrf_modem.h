@@ -287,10 +287,34 @@ bool nrf_modem_is_initialized(void);
  *
  * Resources reserved by the library are freed when the library is shutdown.
  *
+ * On nRF92 Series devices the cellcore is reset on shutdown,
+ * and the function returns when IronSide SE has reported the cellcore reset.
+ *
  * @retval Zero on success.
  * @retval -NRF_EPERM The Modem library is not initialized.
  */
 int nrf_modem_shutdown(void);
+
+/**
+ * @brief Request the modem to enter system off and de-initialize the Modem library.
+ *
+ * Like @c nrf_modem_shutdown, but the modem enters system off instead of the cellcore
+ * being reset. Returns when the modem has signaled system off.
+ * Call @c nrf_modem_init to initialize the Modem library again after the system off.
+ *
+ * @note
+ * The modem must be put into offline mode (CFUN=0) before requesting system off.
+ *
+ * Resources reserved by the library are freed when the library is de-initialized.
+ * On errors, the library is de-initialized regardless.
+ *
+ * @retval Zero on success.
+ * @retval -NRF_EPERM The Modem library is not initialized in normal mode.
+ * @retval -NRF_ETIMEDOUT The modem did not signal system off in time.
+ * @retval -NRF_EIO The modem faulted.
+ * @retval -NRF_ENOTSUP System off request is not supported by this build of the Modem library.
+ */
+int nrf_modem_systemoff(void);
 
 #ifdef __cplusplus
 }
