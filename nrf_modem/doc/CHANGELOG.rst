@@ -20,7 +20,18 @@ Core library
 Sockets
 =======
 
-* Fixed a bug where socket events would not be reported on modem fault and shutdown when using poll callbacks set with the :c:macro:`NRF_SO_POLLCB` socket option.
+* Updated the :c:macro:`NRF_SO_SENDCB` callback to report ``NRF_ETIMEDOUT`` instead of ``NRF_EAGAIN`` as the status when the :c:macro:`NRF_SO_SNDTIMEO` timeout is exceeded.
+
+* Fixed:
+
+  * A bug where socket events would not be reported on modem fault and shutdown when using poll callbacks set with the :c:macro:`NRF_SO_POLLCB` socket option.
+  * A bug where the :c:func:`nrf_send` and :c:func:`nrf_sendto` functions with the :c:macro:`NRF_MSG_WAITACK` flag would retry sending on blocking sockets, or set ``errno`` to ``NRF_EAGAIN`` on non-blocking sockets, when the :c:macro:`NRF_SO_SNDTIMEO` timeout was exceeded.
+    The functions now return ``-1`` and set ``errno`` to ``NRF_ETIMEDOUT``.
+
+DECT NR+
+========
+
+* Added the :c:func:`nrf_modem_dect_clock_sync_enable_ref_output_rate` function to enable the reference signal output with a selectable rate.
 
 nrf_modem 3.4.0
 ***************

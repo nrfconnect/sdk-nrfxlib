@@ -390,7 +390,8 @@ extern "C" {
 #define NRF_SO_SEC_DTLS_FRAG_EXT 20
 
 /**
- * @brief Configure the minimum and maximum TLS version advertised during the handshake.
+ * @brief Configure or retrieve the minimum and maximum TLS version advertised during the
+ *        handshake.
  *
  * This option accepts a @ref nrf_modem_tls_versions structure containing the minimum
  * and maximum TLS versions to advertise.
@@ -399,6 +400,17 @@ extern "C" {
  *       - lpwa-cellular_nrf92
  */
 #define NRF_SO_SEC_TLS_SUPPORTED_VERSION 21
+
+/**
+ * @brief Retrieve the TLS version negotiated during the handshake (Read-only).
+ *
+ * The option value is an integer. See @ref nrf_so_sec_tls_version_values for possible values.
+ * The value is @ref NRF_SO_SEC_TLS_VERSION_UNKNOWN until a handshake has completed.
+ *
+ * @note This is only supported by the following modem firmware:
+ *       - lpwa-cellular_nrf92
+ */
+#define NRF_SO_SEC_TLS_NEGOTIATED_VERSION 22
 /** @} */
 
 /**
@@ -654,7 +666,7 @@ struct nrf_modem_sendcb_params {
 	int fd;
 	/** Status. Can be one of the following values:
 	 *  - 0 Data sent successfully.
-	 *  - [NRF_EAGAIN] The socket's @ref NRF_SO_SNDTIMEO timeout was exceeded.
+	 *  - [NRF_ETIMEDOUT] The socket's @ref NRF_SO_SNDTIMEO timeout was exceeded.
 	 *  - [NRF_EBADF] The socket argument is not a valid file descriptor.
 	 *  - [NRF_ECONNRESET] A connection was forcibly closed by a peer.
 	 *  - [NRF_ECOMM] Data transmission failed. Sending may be retried.
@@ -676,8 +688,8 @@ struct nrf_modem_sendcb {
 /**
  * @brief TLS version configuration structure for @ref NRF_SO_SEC_TLS_SUPPORTED_VERSION.
  *
- * This structure is used to configure the minimum and maximum TLS versions that the
- * client will advertise during the handshake.
+ * This structure is used to configure or retrieve the minimum and maximum TLS versions that
+ * the client will advertise during the handshake.
  *
  * See @ref nrf_so_sec_tls_version_values for allowed values.
  */
@@ -1050,7 +1062,8 @@ struct nrf_modem_tls_versions {
 
 /**
  * @defgroup nrf_so_sec_tls_version_values TLS version values
- * @brief TLS version values for use with the @ref NRF_SO_SEC_TLS_SUPPORTED_VERSION socket option.
+ * @brief TLS version values for use with the @ref NRF_SO_SEC_TLS_SUPPORTED_VERSION and
+ *        @ref NRF_SO_SEC_TLS_NEGOTIATED_VERSION socket options.
  *
  * @ingroup nrf_socket_tls
  * @{
@@ -1059,6 +1072,8 @@ struct nrf_modem_tls_versions {
 #define NRF_SO_SEC_TLS_VERSION_1_2 0
 /** TLS 1.3 */
 #define NRF_SO_SEC_TLS_VERSION_1_3 1
+/** Unknown TLS version, only used by @ref NRF_SO_SEC_TLS_NEGOTIATED_VERSION. */
+#define NRF_SO_SEC_TLS_VERSION_UNKNOWN 0xFF
 /** @} */
 
 /**
@@ -1367,6 +1382,7 @@ int nrf_connect(int socket, const struct nrf_sockaddr *address, nrf_socklen_t ad
  *               ongoing.
  * - [NRF_ECOMM] Data transmission with the @ref NRF_MSG_WAITACK flag failed. Sending may be
  *               retried.
+ * - [NRF_ETIMEDOUT] Data transmission with the @ref NRF_MSG_WAITACK flag timed out.
  */
 ssize_t nrf_send(int socket, const void *buffer, size_t length, int flags);
 
@@ -1385,6 +1401,7 @@ ssize_t nrf_send(int socket, const void *buffer, size_t length, int flags);
  *               ongoing.
  * - [NRF_ECOMM] Data transmission with the @ref NRF_MSG_WAITACK flag failed. Sending may be
  *               retried.
+ * - [NRF_ETIMEDOUT] Data transmission with the @ref NRF_MSG_WAITACK flag timed out.
  */
 ssize_t nrf_sendto(int socket, const void *message, size_t length, int flags,
 		   const struct nrf_sockaddr *dest_addr, nrf_socklen_t dest_len);
