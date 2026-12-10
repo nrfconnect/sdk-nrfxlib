@@ -6,8 +6,8 @@
 
 / {
 	soc {
-		lmac_rom_patch_addr: memory@1f0ae0 {
-			reg = <0x1f0ae0 26176>;
+		lmac_rom_patch_addr: memory@1f0ac0 {
+			reg = <0x1f0ac0 26204>;
 		};
 
 		umac_rom_patch_addr: memory@1f7120 {
