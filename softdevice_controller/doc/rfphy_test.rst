@@ -151,7 +151,7 @@ A test consists of the following steps:
 
 1. The tester starts a transmitter or receiver test, and sets the parameters of the test:
 
-   * The RF channel, from 0 to 39, which gives the frequency ``2402 + 2 * channel`` MHz.
+   * The RF channel, from 0 to 78, which gives the frequency ``2402 + channel`` MHz.
    * The PHY, like LE 1M, LE 2M, or LE Coded (S=8 or S=2).
    * For the transmitter test, the payload pattern and the length of the test packets.
 
@@ -501,6 +501,10 @@ The message type is the UTP opcode of the message that carries the vendor messag
      - :ref:`UTP_VS_Set_PHY <utp_vs_set_phy>`
      - ``0xFF`` (configuration)
      - ``UTP_Accept`` or ``UTP_Reject``
+   * - ``0x0F``
+     - :ref:`UTP_VS_Read_Configuration <utp_vs_read_configuration>`
+     - ``0xFE`` (control)
+     - ``UTP_Report_Vendor_Specific_Data`` or ``UTP_Reject``
 
 .. vs_messages_table_end
 
@@ -1057,6 +1061,91 @@ This configuration overrides any configuration set through the ``UTP_Set_PHY`` m
        | ``0xFC``: 250 kbit/s IEEE 802.15.4 PHY.
 
 Default: The default of the UTP_Set_PHY is used.
+
+.. _utp_vs_read_configuration:
+
+UTP_VS_Read_Configuration
+-------------------------
+
+* Vendor opcode: ``0x0F``
+* Message type: ``0xFE`` (``UTP_Vendor_Specific_Control``)
+* Response pairing:
+
+  * Success: UTP_Report_Vendor_Specific_Data (0xFD) with the same company_id and vendor_opcode
+  * Failure: UTP_Reject (for example, the vendor_message is not empty)
+
+The UTP_VS_Read_Configuration message is used to read back the test parameters configured in the IUT.
+Parameters that have not been set retain their default values.
+The message is allowed at any time, also while a test is running.
+The report is 23 octets long.
+
+.. note::
+   The order of the parameters in the report is not guaranteed to be sorted by opcode in future revisions.
+   New UTP test parameters will be appended to the end of the report.
+
+The message has no parameters.
+
+The report contains the following parameters:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 10 70
+
+   * - Parameter
+     - Size
+     - Description
+   * - ``frequency``
+     - 2 octets
+     - Test frequency in MHz. Set with UTP_Set_RF_Channel (2402 MHz + RF channel) or
+       UTP_VS_Set_Frequency.
+   * - ``packet_payload``
+     - 1 octet
+     - Packet payload, as in UTP_Set_Packet_Payload. The vendor specific payloads are
+       reported with the values of UTP_VS_Set_Packet_Payload.
+   * - ``payload_length``
+     - 2 octets
+     - Payload length in octets.
+   * - ``phy``
+     - 1 octet
+     - PHY, as in UTP_Set_PHY. The Nordic vendor specific PHYs are reported with the
+       values of UTP_VS_Set_PHY.
+   * - ``cte_length``
+     - 1 octet
+     - CTE length in microseconds, 0 if CTE is not used.
+   * - ``cte_type``
+     - 1 octet
+     - CTE type, as in UTP_Set_CTE_Type.
+   * - ``packet_count``
+     - 4 octets
+     - Number of packets of a transmitter test.
+   * - ``tx_power_level``
+     - 2 octets (signed)
+     - TX power in units of 0.01 dBm, or 0x7FFE (minimum) or 0x7FFF (maximum) of the
+       IUT, as in UTP_VS_Set_TX_Power_Level.
+   * - ``ota_exclusion_period``
+     - 1 octet
+     - OTA exclusion period in units of 625 microseconds.
+   * - ``hopping_end_frequency``
+     - 2 octets
+     - End frequency of the frequency hopping range in MHz, 0 if hopping is disabled.
+   * - ``hopping_interval``
+     - 1 octet
+     - Frequency hopping interval in milliseconds, 0 hops after every packet.
+   * - ``hopping_distance``
+     - 1 octet
+     - Frequency hopping distance in MHz.
+   * - ``hopping_mode``
+     - 1 octet
+     - Frequency hopping mode, as in UTP_VS_Set_Frequency_Hopping_Mode.
+   * - ``rssi_reporting_mode``
+     - 1 octet
+     - RSSI reporting mode, as in UTP_VS_Set_RSSI_Reporting.
+   * - ``tx_mode``
+     - 1 octet
+     - Transmit mode, as in UTP_VS_Set_TX_Mode.
+   * - ``reject_mode``
+     - 1 octet
+     - Reject mode, as in UTP_VS_Set_Reject_Mode.
 
 .. vs_messages_sections_end
 
