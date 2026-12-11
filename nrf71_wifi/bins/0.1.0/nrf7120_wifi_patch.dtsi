@@ -7,7 +7,7 @@
 / {
 	soc {
 		lmac_rom_patch_addr: memory@100000 {
-			reg = <0x100000 362896>;
+			reg = <0x100000 362980>;
 		};
 
 		umac_rom_patch_addr: memory@160000 {

@@ -6,7 +6,7 @@
       "file": "lmac_patch.bin",
       "wicr_property": "firmware-lmacrompatchaddr",
       "origin": "0x100000",
-      "size": 362896
+      "size": 362980
     },
     {
       "name": "umac",
