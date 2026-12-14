@@ -63,6 +63,7 @@ Added
 Changes
 =======
 
+* Reduced the latency of the Command Complete event for the LE Test End command when ending a test started with the LE Receiver Test command. (DRGN-28974)
 * Removed support for nRF52 series
 * The controller will now allow a connection interval below the minimum required for the negotiated data length by automatically limiting the current TX octets.
   Previously, after updating data length to 251 bytes in each direction, the minimum connection interval was the time needed to TX and RX 251 bytes of data.
@@ -186,6 +187,7 @@ Added
 Changes
 =======
 
+* The Direct Test Mode is now :ref:`supported <nrf:software_maturity>` instead of experimental. (DRGN-27165)
 * The supported Bluetooth Core Specification version has been updated to v6.3.
   Multiple HCI fields have been renamed to align with the Bluetooth Core Specification v6.3 naming conventions (DRGN-28241).
 * The functions :c:func:`sdc_support_channel_sounding_initiator_role` and :c:func:`sdc_support_channel_sounding_reflector_role` have been deprecated.
