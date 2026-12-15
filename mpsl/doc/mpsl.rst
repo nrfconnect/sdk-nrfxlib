@@ -88,6 +88,9 @@ For the nRF54L and nRF71 Series:
 
 .. note::
    These peripherals can be used freely when MPSL is not initialized.
+   When the RC oscillator is the LFCLK source and the :c:func:`mpsl_calibration_timer_handle` function is still called, MPSL keeps using ``CLOCK`` and ``TEMP`` to calibrate the RC oscillator.
+   In that case, do not access these peripherals directly.
+   Use the :c:func:`mpsl_clock_hfclk_src_request`, :c:func:`mpsl_clock_hfclk_src_release`, and :c:func:`mpsl_temperature_get` functions instead.
    Additional peripheral requirements may be set by the protocol stacks in use.
 
 The mentioned resources related to ``RADIO`` and ``TIMER`` can be accessed directly using the :ref:`mpsl_timeslot` feature.

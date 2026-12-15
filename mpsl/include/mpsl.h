@@ -74,15 +74,18 @@ typedef void (*mpsl_assert_handler_t)(const char * const file, const uint32_t li
  *       while this function is executing.
  *       Doing so might lead to a deadlock.
  *
- * @note For nRF54h SoC series the function always waits for LFCLK to be ready. The LFCLK is handled by system controller
+ * @note For nRF54H SoC series the function always waits for LFCLK to be ready. The LFCLK is handled by system controller
  *       so response must arrive from other domain. That shall be done in non-blocking context. To do not change
- *       requirements for other MPSL APIs delayed wait for LFCLK is not allowed for the nRF54h SoC series.
+ *       requirements for other MPSL APIs delayed wait for LFCLK is not allowed for the nRF54H SoC series.
+ *
+ * @note For nRF54H SoC series it is required to call @ref mpsl_clock_ctrl_source_register() before this function.
  *
  * @note If only Front End Module functionality is needed, @ref mpsl_fem_init can be called instead.
  *
  * @retval  0               MPSL is successfully initialized.
  * @retval  -NRF_EPERM      MPSL is already initialized.
- * @retval  -NRF_EINVAL     Invalid parameters supplied.
+ * @retval  -NRF_EINVAL     Invalid parameters supplied,
+ *                          or no clock ctrl source is registered for nRF54H series.
  */
 int32_t mpsl_init(mpsl_clock_lfclk_cfg_t const * p_clock_config, IRQn_Type low_prio_irq, mpsl_assert_handler_t p_assert_handler);
 
@@ -92,6 +95,12 @@ int32_t mpsl_init(mpsl_clock_lfclk_cfg_t const * p_clock_config, IRQn_Type low_p
  * @note       This function assumes no protocol stacks are running, and no timeslots are requested.
  *             All initialized protocol stacks need to be stopped before calling this function.
  *             Failing to do so will lead to undefined behavior.
+ *
+ * @note       The clock control stays available after this function is called.
+ *             @ref mpsl_clock_hfclk_src_request, @ref mpsl_clock_hfclk_src_release and
+ *             @ref mpsl_calibration_timer_handle can still be called, and @ref MPSL_IRQ_CLOCK_Handler
+ *             must still handle the POWER_CLOCK interrupt. While the RC oscillator is calibrated,
+ *             MPSL also keeps using the TEMP peripheral.
  */
 void mpsl_uninit(void);
 
@@ -172,6 +181,8 @@ void MPSL_IRQ_TIMER0_Handler(void);
  *
  * @note       This handler should be placed in the interrupt vector table.
  *             The interrupt priority level should be lower than priority 0.
+ *
+ * @note       This API is not available on the nRF54H series.
  */
 void MPSL_IRQ_CLOCK_Handler(void);
 
@@ -187,7 +198,13 @@ void mpsl_low_priority_process(void);
 
 /** @brief Application needs to call this when calibration shall occur.
  *
- * In the nRF Connect SDK, it is designed to be called with a period of CONFIG_CLOCK_CONTROL_NRF_CALIBRATION_PERIOD
+ * In the nRF Connect SDK, it is designed to be called with a
+ * period of CONFIG_CLOCK_CONTROL_NRF_CALIBRATION_PERIOD.
+ *
+ * @note This API is not available on the nRF54H series.
+ *       See also @ref mpsl_clock_ctrl_source_register().
+ *
+ * @note This function can also be called while MPSL is uninitialized.
  */
 void mpsl_calibration_timer_handle(void);
 

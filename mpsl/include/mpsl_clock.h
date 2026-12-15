@@ -161,7 +161,7 @@ typedef enum
  *
  * @note Using a value smaller than the actual ramp-up time needed will cause asserts.
  *
- * @note This API is not supported when an external clock driver has been registered.
+ * @note This API is not available on the nRF54H series.
  *       See also @ref mpsl_clock_ctrl_source_register().
  *
  * @param[in] hfclk_rampup_time_us Ramp-up time of the high-frequency oscillator, in microseconds. See @ref mpsl_clock_hfclk_latency_config_t for recommended values.
@@ -174,10 +174,7 @@ int32_t mpsl_clock_hfclk_latency_set(uint16_t hfclk_rampup_time_us);
  *
  * MPSL will trigger the task at the same time as the RTC is started.
  *
- * The function is supported only for nRF52 and nRF53 series.
- *
- * @note This API is not supported when an external clock driver has been registered.
- *       See also @ref mpsl_clock_ctrl_source_register().
+ * @note This API is only available on the nRF53 series.
  *
  * @param[in] task_address The task address to be triggered
  */
@@ -203,8 +200,10 @@ typedef void (*mpsl_clock_hfclk_request_callback_t)(mpsl_clock_evt_type_t evt_ty
  *       This is the case for applications in the nRF Connect SDK where there is a clock control driver
  *       with a corresponding on/off manager.
  *
- * @note This API is not supported when an external clock driver has been registered.
+ * @note This API is not available on the nRF54H series.
  *       See also @ref mpsl_clock_ctrl_source_register().
+ *
+ * @note This API can also be called while MPSL is uninitialized.
  *
  * @see mpsl_clock_hfclk_src_is_running
  * @see mpsl_clock_hfclk_src_release
@@ -219,6 +218,8 @@ typedef void (*mpsl_clock_hfclk_request_callback_t)(mpsl_clock_evt_type_t evt_ty
  *                                   has started and is stable (EVENT_XOTUNED has occurred).
  *                                   The callback will be executed in the context as
  *                                   @ref mpsl_low_priority_process.
+ *                                   If the tuning fails, it is retried. While MPSL is
+ *                                   uninitialized, it is retried up to 50 times.
  */
 int32_t mpsl_clock_hfclk_src_request(mpsl_clock_hfclk_src_t src, mpsl_clock_hfclk_request_callback_t hfclk_started_callback);
 
@@ -235,8 +236,10 @@ int32_t mpsl_clock_hfclk_src_request(mpsl_clock_hfclk_src_t src, mpsl_clock_hfcl
  *       This is the case for applications in the nRF Connect SDK where there is a clock control driver
  *       with a corresponding on/off manager.
  *
- * @note This API is not supported when an external clock driver has been registered.
-
+ * @note This API is not available on the nRF54H series.
+ *
+ * @note This API can also be called while MPSL is uninitialized.
+ *
  * @param[in] src The high frequency clock source to release.
  * @retval 0  Success
  */
@@ -247,7 +250,7 @@ int32_t mpsl_clock_hfclk_src_release(mpsl_clock_hfclk_src_t src);
  * @see mpsl_clock_hfclk_src_request
  * @see mpsl_clock_hfclk_src_release
  *
- * @note This API is not supported when an external clock driver has been registered.
+ * @note This API is not available on the nRF54H series.
  *       See also @ref mpsl_clock_ctrl_source_register().
  *
  * @param[in] src The high frequency clock source to check.
@@ -275,16 +278,12 @@ typedef struct
   /** @brief Pointer to function that triggers LFCLK calibration start
    *
    * The function may used from high priority or low priority execution context.
-   *
-   * The pointer is mandatory for nRF52, nRF53 series.
    */
   void (*lfclk_calibration_start)(void);
 
   /** @brief Pointer to function that checks if LFCLK calibration is enabled
    *
    * The function may used from high priority or low priority execution context.
-   *
-   * The pointer is mandatory for nRF52 series.
    *
    * @return true if calibration is enabled, false otherwise.
    */
@@ -320,7 +319,7 @@ typedef struct
    *  If it is set to true, MPSL will wait for the low frequency clock later, before the low frequency
    *  clock is used for the first time.
    *
-   * @note For nRF54h SoC series the MPSL always waits for LFCLK in mpsl_init(). Blocking wait at
+   * @note For nRF54H SoC series the MPSL always waits for LFCLK in mpsl_init(). Blocking wait at
    *       later stage may prevent Radio core to get notification from system controller about LFCLK
    *       being ready.
    */
@@ -372,7 +371,7 @@ typedef struct
  *
  * @note The API must be called before mpsl_init() to enable MPSL use external clock driver.
  *
- * The API is supported for nRF54h series. It is experimental for nRF52, nRF53 series.
+ * The API is only available for the nRF54H series.
  *
  * @param[in] p_lfclk_ctrl_source A pointer to struct holding the API to LFCLK control.
  * @param[in] p_hfclk_ctrl_source A pointer to struct holding the API to HFCLK control.
@@ -393,7 +392,7 @@ int32_t mpsl_clock_ctrl_source_register(const mpsl_clock_lfclk_ctrl_source_t * p
  *
  * @note The API must be called after the mpsl_uninit() to disable MPSL use external clock driver.
  *
- * The API is supported for nRF54h series. It is experimental for nRF52, nRF53 series.
+ * The API is supported for nRF54H series.
  *
  * @retval 0               Clock control API is successfully unregistered.
  * @retval -NRF_EPERM      Clock control module is still initialized.
