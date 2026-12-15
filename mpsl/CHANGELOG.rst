@@ -16,6 +16,9 @@ Main branch
 Added
 =====
 
+* Support for calibrating the RC oscillator while MPSL is uninitialized.
+  The :c:func:`mpsl_calibration_timer_handle` function can now be called after :c:func:`mpsl_uninit`.
+  The calibration reads the die temperature, so MPSL continues to use the TEMP peripheral after the :c:func:`mpsl_uninit` function while the RC oscillator is calibrated. (DRGN-30630)
 * :c:func:`mpsl_temperature_last_get`, to read the die temperature stored by the last :c:func:`mpsl_temperature_get` call. (DRGN-28399)
 * Experimental support for TX/RX bypass on simple GPIO Front-End Modules, including devices that share bypass control with LNA/PA pins (for example, SKY66409-11). (KRKNWK-22452)
 
@@ -25,12 +28,15 @@ Changes
 * Removed support for nRF52 series
 * Removed support for the nRF2220 Front-End Module. (KRKNWK-22331)
 * Removed the deprecated high-frequency clock API (:c:func:`mpsl_clock_hfclk_request`, :c:func:`mpsl_clock_hfclk_release`, and :c:func:`mpsl_clock_hfclk_is_running`). (DRGN-25861)
+* The external clock control API (See :c:func:`mpsl_clock_ctrl_source_register`) is required and available on the nRF54H Series. (DRGN-26699)
 
 Bug fixes
 =========
 
 * Fixed an issue where an HFCLK request made using :c:func:`mpsl_clock_hfclk_src_request` after :c:func:`mpsl_uninit` never completed.
   The HFXO was left running, causing increased power consumption. (DRGN-30167)
+* Fixed an issue where the callback of an HFCLK request was never called when the :c:func:`mpsl_uninit` function or :c:func:`mpsl_init` function was called before the HFCLK had started.
+  Releasing an HFCLK24M request also asserted in that case. (DRGN-30630)
 * Fixed a rare issue on the nRF54L Series where MPSL could assert with IDs ``0x28ed`` and ``0x274e`` when the HFXO required manual tuning.
   This could occur, with a very low probability, when ``NRF_CLOCK`` ``EVENTS_XOTUNERROR`` or ``EVENTS_XOTUNEFAILURE`` was triggered while radio events were scheduled. (DRGN-29773)
 

@@ -73,13 +73,14 @@ HFXO is stopped when it is no longer needed.
 MPSL external clock control integration
 ***************************************
 
+The external clock control feature is available only for the nRF54H Series SoCs.
 The MPSL clock module provides APIs to register the :c:func:`mpsl_clock_ctrl_source_register` and unregister the :c:func:`mpsl_clock_ctrl_source_unregister` external clock control driver.
-The call to :c:func:`mpsl_clock_ctrl_source_register` must be done before the :c:func:`mpsl_init` call, to have an effect.
+The call to :c:func:`mpsl_clock_ctrl_source_register` must be done before the :c:func:`mpsl_init` call.
 This API also enables the use of the external clock control by the MPSL.
 The call to :c:func:`mpsl_clock_ctrl_source_unregister` must be done after the :c:func:`mpsl_uninit` call.
 
 .. note::
-    When you use the MPSL with external clock control feature, the MPSL internal clock control APIs are not allowed to be called.
+    When you use the MPSL with external clock control feature, the MPSL internal clock control APIs are not available.
 
 APIs and data required for integration of MPSL with external clock control are provided by :c:type:`mpsl_clock_lfclk_ctrl_source_t` for LFCLK and :c:type:`mpsl_clock_hfclk_ctrl_source_t` for HFCLK.
 
