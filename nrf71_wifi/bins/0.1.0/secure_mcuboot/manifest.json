@@ -5,15 +5,15 @@
       "name": "lmac",
       "file": "lmac_patch.bin",
       "wicr_property": "firmware-lmacrompatchaddr",
-      "origin": "0x1E96C0",
-      "size": 26204
+      "origin": "0x1E9590",
+      "size": 26436
     },
     {
       "name": "umac",
       "file": "umac_patch.bin",
       "wicr_property": "firmware-umacrompatchaddr",
-      "origin": "0x1EFD20",
-      "size": 40666
+      "origin": "0x1EFCE0",
+      "size": 40722
     }
   ]
 }
