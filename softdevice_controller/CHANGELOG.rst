@@ -114,6 +114,9 @@ Bug fixes
   The controller would then reject the next scan enable command with the error code Command Disallowed (0x0C). (DRGN-30452)
 * Fixed an issue where all Channel Sounding (CS) subevents could be aborted when the CS subevent length was close to an integer multiple of the ACL connection interval.
   The controller could choose a CS event offset that causes the CS subevents to conflict with the anchoring ACL connection events. (DRGN-29858)
+* Fixed an issue where the controller, acting as a peripheral, did not release the CIS and CIG contexts if the ACL connection was terminated after the LE CIS Request event was raised, but before the CIS was established.
+  Once all contexts were used up, the controller rejected new CIS requests with the error code Memory Capacity Exceeded (0x07) until it was reset.
+  The controller now raises an LE CIS Established event with the ACL termination reason as status for such a CIS. (DRGN-30462)
 
 nRF Connect SDK v3.4.3
 **********************

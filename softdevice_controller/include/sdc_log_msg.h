@@ -206,6 +206,9 @@ static const mpsl_log_msg_entry_t sdc_log_msgs[] = {
 	{ 0x0143u, 1, "CS test: %u channels > CS channel array capacity %u" },
 #endif
 #if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0144u, 1, "CS test: subevent_len %u us too short to form a minimum valid subevent with %u mode-0 steps and one non-mode-0 step" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
 	{ 0x0150u, 1, "CS test: test already running" },
 #endif
 #if SDC_LOG_PRINT_LEVEL >= 1
@@ -702,6 +705,261 @@ static const mpsl_log_msg_entry_t sdc_log_msgs[] = {
 #endif
 #if SDC_LOG_PRINT_LEVEL >= 1
 	{ 0x02f2u, 1, "CS channel map: only %u channels enabled" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0300u, 1, "BIG create: sdu_interval %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0301u, 1, "BIG create: max_transport_latency %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0302u, 1, "BIG create: rtn %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0303u, 1, "BIG create: max_sdu %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0304u, 1, "BIG create: max_sdu %u unsupported" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0305u, 1, "BIG create: phy 0x%02x has unsupported bits" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0306u, 1, "BIG create: phy 0x%02x unsupported" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0307u, 1, "BIG create: num_bis %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0308u, 1, "BIG create: packing %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0309u, 1, "BIG create: framed unsegmented mode unsupported" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x030au, 1, "BIG create: framing %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x030bu, 1, "BIG create: encryption %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0310u, 1, "BIG create: big_handle 0x%02x invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0311u, 1, "BIG create: adv_handle 0x%02x invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0312u, 1, "BIG create: num_bis %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0313u, 1, "BIG create: sdu_interval %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0314u, 1, "BIG create: iso_interval %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0315u, 1, "BIG create: nse %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0316u, 1, "BIG create: max_sdu %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0317u, 1, "BIG create: max_pdu %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0318u, 1, "BIG create: phy mask must have exactly one bit set" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0319u, 1, "BIG create: phy 0x%02x unsupported" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x031au, 1, "BIG create: packing %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x031bu, 1, "BIG create: framed unsegmented mode unsupported" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x031cu, 1, "BIG create: framing %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x031du, 1, "BIG create: bn %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x031eu, 1, "BIG create: irc %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x031fu, 1, "BIG create: pto %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0320u, 1, "BIG create: encryption %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0321u, 1, "BIG create: encryption unsupported" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0322u, 1, "BIG create: nse %u not a multiple of bn %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0323u, 1, "BIG create: irc %u > nse %u / bn %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0324u, 1, "BIG create: pto 0 invalid when irc %u != nse %u / bn %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0325u, 1, "BIG create: total pretransmissions %u unsupported" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0326u, 1, "BIG create: bn %u < minimum required %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0330u, 1, "BIG create: unknown adv_handle 0x%02x" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0331u, 1, "BIG create: adv_handle 0x%02x already associated with big_handle 0x%02x" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0332u, 1, "BIG create: periodic adv event too long with BIGInfo ACAD" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0333u, 1, "BIG create: periodic adv subevent too long with BIGInfo ACAD" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0334u, 1, "BIG create: num_bis %u > available BIS count %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0335u, 1, "BIG create: big_handle 0x%02x already allocated" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0336u, 1, "BIG create: maximum BIG count reached" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0337u, 1, "BIG create: BIG event too long for iso_interval" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0340u, 1, "BIG create: not enough TX buffers available" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0341u, 1, "BIG create: max_sdu %u > max TX SDU buffer size %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0342u, 1, "BIG create: framed PDU bandwidth requirement cannot be met" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0343u, 1, "BIG create: cannot meet max_transport_latency %u ms" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0344u, 1, "BIG create: BIG event too long for iso_interval" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0345u, 1, "BIG create: not enough TX buffers available" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0350u, 1, "BIG create sync: encryption %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0351u, 1, "BIG create sync: encryption unsupported" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0352u, 1, "BIG create sync: mse %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0353u, 1, "BIG create sync: big_sync_timeout %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0354u, 1, "BIG create sync: num_bis %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0355u, 1, "BIG create sync: bis[%u] %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0356u, 1, "BIG create sync: bis[%u] %u not strictly ascending, previous %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0360u, 1, "BIG create sync: sync already pending for big_handle 0x%02x" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0361u, 1, "BIG create sync: unknown sync_handle 0x%04x" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0362u, 1, "BIG create sync: already synced to BIG on sync_handle 0x%04x" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0363u, 1, "BIG create sync: num_bis %u > available BIS count %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0364u, 1, "BIG create sync: big_handle 0x%02x already allocated" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0365u, 1, "BIG create sync: maximum BIG count reached" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0370u, 1, "BIG sync: encryption mismatch, requested %u, BIGInfo %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0371u, 1, "BIG sync: BIGInfo nse 0 is invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0372u, 1, "BIG sync: requested mse %u too small for BIGInfo bn %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0373u, 1, "BIG sync: BIGInfo num_bis 0 is invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0374u, 1, "BIG sync: BIGInfo bn 0 is invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0375u, 1, "BIG sync: BIGInfo irc 0 is invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0376u, 1, "BIG sync: BIGInfo big_offset %u invalid for 300 us units" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0377u, 1, "BIG sync: BIGInfo big_offset %u invalid for 30 us units" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0378u, 1, "BIG sync: BIGInfo iso_interval %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0379u, 1, "BIG sync: BIGInfo max_pdu %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x037au, 1, "BIG sync: BIGInfo max_sdu 0 is invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x037bu, 1, "BIG sync: BIGInfo sdu_interval %u invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x037cu, 1, "BIG sync: BIGInfo bis_payload_count 0x%02x%08x not a multiple of bn %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x037du, 1, "BIG sync: BIGInfo nse %u not a multiple of bn %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x037eu, 1, "BIG sync: BIGInfo irc %u > nse %u / bn %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x037fu, 1, "BIG sync: BIGInfo pto 0 invalid when irc %u != nse %u / bn %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0380u, 1, "BIG sync: BIGInfo channel map invalid" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0381u, 1, "BIG sync: BIGInfo phy unsupported" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0382u, 1, "BIG sync: BIS index %u > BIGInfo num_bis %u" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0383u, 1, "BIG sync: BIGInfo event length %u us > iso_interval %u us" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0384u, 1, "BIG sync: BIGInfo sub_interval %u us or bis_spacing %u us < T_MSS + MPT %u us" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0385u, 1, "BIG sync: BIGInfo bis_spacing %u us < nse * sub_interval %u us" },
+#endif
+#if SDC_LOG_PRINT_LEVEL >= 1
+	{ 0x0386u, 1, "BIG sync: BIGInfo sub_interval %u us < num_bis * bis_spacing %u us" },
 #endif
 	{ 0xffffu, 0, (const char *)0 },
 };

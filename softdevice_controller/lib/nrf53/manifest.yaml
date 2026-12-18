@@ -1,5 +1,5 @@
 description: SoftDevice Controller
-git_revision: ccccf110587e8bec7345bd454bcd7bdfddafe09a
-ll_subversion_number: '0x20E0'
+git_revision: 2dca9b39123142fb74751fbb81652e8a26fcc4f2
+ll_subversion_number: '0x20E3'
 ll_version_number: '0x11'
-timestamp: '2026-12-15T12:48:06Z'
+timestamp: '2026-12-18T12:51:52Z'
