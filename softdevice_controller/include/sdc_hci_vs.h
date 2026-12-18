@@ -1077,6 +1077,34 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t sub_opcode;
 } sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_return_t;
 
+/** @brief Power Control Response Report enable command parameter(s).
+ *
+ * This vendor specific command is used to enable or disable generation of
+ * VS_Power_Control_Rsp_Report events. See @ref sdc_hci_subevent_vs_power_control_rsp_report_t.
+ *
+ * After HCI Reset, this feature is disabled.
+ *
+ * In order to use this command, @ref sdc_support_le_power_control_ext must be called.
+ * Otherwise, the controller returns the Command Disallowed error.
+ *
+ * Event(s) generated (unless masked away):
+ *
+ * When the command has completed, an HCI_Command_Complete event shall be generated.
+ */
+typedef struct __PACKED __ALIGN(1)
+{
+    sdc_hci_vs_power_control_ext_command_header_t header;
+    /** @brief Set to 1 to enable, 0 to disable, all other values are RFU. */
+    uint8_t enable;
+} sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_t;
+
+/** @brief Power Control Response Report enable return parameter(s). */
+typedef struct __PACKED __ALIGN(1)
+{
+    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
+    uint8_t sub_opcode;
+} sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_return_t;
+
 /** @brief Set LE Power Control Request procedure parameters for a connection command parameter(s).
  *
  * This command sets the parameters used in LE Power Control Request
@@ -1141,34 +1169,6 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t sub_opcode;
 } sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_return_t;
 
-/** @brief Power Control Response Report enable command parameter(s).
- *
- * This vendor specific command is used to enable or disable generation of
- * VS_Power_Control_Rsp_Report events. See @ref sdc_hci_subevent_vs_power_control_rsp_report_t.
- *
- * After HCI Reset, this feature is disabled.
- *
- * In order to use this command, @ref sdc_support_le_power_control_ext must be called.
- * Otherwise, the controller returns the Command Disallowed error.
- *
- * Event(s) generated (unless masked away):
- *
- * When the command has completed, an HCI_Command_Complete event shall be generated.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    sdc_hci_vs_power_control_ext_command_header_t header;
-    /** @brief Set to 1 to enable, 0 to disable, all other values are RFU. */
-    uint8_t enable;
-} sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_t;
-
-/** @brief Power Control Response Report enable return parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
-    uint8_t sub_opcode;
-} sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_return_t;
-
 /** @brief VS Hidden Vs Dtm Command command parameter(s). */
 typedef struct __PACKED __ALIGN(1)
 {
@@ -1187,8 +1187,8 @@ typedef struct __PACKED __ALIGN(1)
     union __PACKED __ALIGN(1) {
         sdc_hci_vs_power_control_ext_command_header_t header;
         sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_t set_conn_tx_power_bounds;
-        sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_t set_conn_request_params;
         sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_t rsp_report_enable;
+        sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_t set_conn_request_params;
     } command_parameters;
 } sdc_hci_cmd_vs_power_control_ext_command_t;
 
