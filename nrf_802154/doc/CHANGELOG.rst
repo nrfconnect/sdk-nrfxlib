@@ -33,7 +33,11 @@ Removed
 Bug fixes
 =========
 
-* Fixed a bug on nRF53 Series SoCs with nRF21540 FEM GPIO SPI, where the device could not handle the first ACK response if the received frame had the longest payload, security enabled, and IE elements present. (KRKNWK-22037)
+* Fixed:
+
+  * A bug on nRF53 Series SoCs with nRF21540 FEM GPIO SPI, where the device could not handle the first ACK response if the received frame had the longest payload, security enabled, and IE elements present. (KRKNWK-22037)
+  * A bug where a request issued from a priority lower than the SWI priority could return before the SWI processed it, because the SWI interrupt became pending too late.
+    The SWI is now triggered earlier and an assertion verifies that the request was processed before returning. (KRKNWK-22978)
 
 nRF Connect SDK v3.4.0 - nRF 802.15.4 Radio Driver
 **************************************************

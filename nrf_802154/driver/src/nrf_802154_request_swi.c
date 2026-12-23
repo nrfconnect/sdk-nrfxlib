@@ -259,6 +259,11 @@ static nrf_802154_req_data_t * req_enter(void)
 {
     m_mcu_cs = nrf_802154_mcu_critical_enter();
 
+    /* Triggered as early as possible so that the SWI interrupt is already pending when
+     * req_exit leaves the critical section.
+     */
+    nrf_egu_task_trigger(NRF_802154_EGU_INSTANCE, REQ_TASK);
+
     NRF_802154_ASSERT(!nrf_802154_queue_is_full(&m_requests_queue));
 
     return (nrf_802154_req_data_t *)nrf_802154_queue_push_begin(&m_requests_queue);
@@ -268,15 +273,21 @@ static nrf_802154_req_data_t * req_enter(void)
  * Exit request block.
  *
  * This is a helper function used in all request functions to end atomic slot update
- * and trigger SWI to process the request from the slot.
+ * and let the SWI triggered in @ref req_enter process the request from the slot.
  */
 static void req_exit(void)
 {
     nrf_802154_queue_push_commit(&m_requests_queue);
 
-    nrf_egu_task_trigger(NRF_802154_EGU_INSTANCE, REQ_TASK);
-
     nrf_802154_mcu_critical_exit(m_mcu_cs);
+    __ISB();
+
+    /* The request result must be available after return, so the SWI must have
+     * processed the request by now.
+     */
+    NRF_802154_ASSERT(nrf_802154_queue_is_empty(&m_requests_queue));
+    NRF_STATIC_ASSERT((REQ_QUEUE_SIZE - 1) == 1,
+                      "SWI handoff check relies on the queue being able to hold exactly one request.");
 }
 
 /** Assert if SWI interrupt is disabled. */
