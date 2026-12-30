@@ -359,7 +359,7 @@ typedef struct __PACKED __ALIGN(1)
  * The HCI_VS_conn_anchor_point_update_report event indicates that the device
  * updated the anchor point for an ACL connection.
  * The anchor point represents the start of the first packet of a connection event.
- * See Core Specification, Vol 6, Part B, Section 4.5.1.
+ * See Core Spec, Vol 6, Part B, Section 4.5.1.
  *
  * The controller only generates HCI_VS_conn_anchor_point_update_report events
  * if instructed to do so using the
@@ -405,11 +405,11 @@ typedef struct __PACKED __ALIGN(1)
  *
  * The Controller will generate this event when the Central receives an
  * LL_CHANNEL_STATUS_IND PDU from the Peripheral during the Channel Classification
- * Reporting procedure. See Core Specification, Vol 6, Part B, Section 5.1.22.
+ * Reporting procedure. See Core Spec, Vol 6, Part B, Section 5.1.22.
  *
  * The Channel_Classification parameter contains the data channel classification
  * reported by the Peripheral. Its format is the same as the Channel_Classification
- * field in the LL_CHANNEL_STATUS_IND PDU. See Core Specification, Vol 6, Part B,
+ * field in the LL_CHANNEL_STATUS_IND PDU. See Core Spec, Vol 6, Part B,
  * Section 2.4.2.39.
  *
  * This event is only generated on the Central. Channel classification reporting
@@ -438,7 +438,7 @@ typedef struct __PACKED __ALIGN(1)
  *
  * The Controller shall generate this event when the Central has completed the Channel
  * Classification Enable procedure by sending an LL_CHANNEL_REPORTING_IND PDU to the
- * Peripheral and receiving the Link Layer acknowledgment. See Core Specification,
+ * Peripheral and receiving the Link Layer acknowledgment. See Core Spec,
  * Vol 6, Part B, Section 5.1.21.
  *
  * The Status parameter indicates whether the procedure completed successfully. If the
@@ -632,6 +632,31 @@ typedef struct __PACKED __ALIGN(1)
     int8_t selected_tx_power;
 } sdc_hci_cmd_vs_zephyr_read_tx_power_return_t;
 
+/** @brief DTM Test End with Transmitted Packet Count command parameter(s).
+ *
+ * This vendor specific command is used to stop any test which is in progress. The Num_Packets is an
+ * unsigned number and contains the number of received packets if a receiver test is in progress,
+ * or the number of transmitted packets if a transmitter test is in progress.
+ *
+ * It is functionally identical to the LE Test End command, except that it will return the number of
+ * transmitted packets if a transmitter test is in progress, whereas the LE Test End command returns
+ * 0x0000 in this case.
+ *
+ * Event(s) generated (unless masked away):
+ *
+ * When the command has completed, an HCI_Command_Complete event shall be generated.
+ */
+typedef struct __PACKED __ALIGN(1)
+{
+    sdc_hci_vs_dtm_command_header_t header;
+} sdc_hci_cmd_vs_dtm_test_end_t;
+
+/** @brief DTM Test End with Transmitted Packet Count return parameter(s). */
+typedef struct __PACKED __ALIGN(1)
+{
+    uint16_t num_packets;
+} sdc_hci_cmd_vs_dtm_test_end_return_t;
+
 /** @brief DTM Transmitter carrier frequency test command parameter(s).
  *
  * This command extends Bluetooth DTM commands.
@@ -661,31 +686,6 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t tx_channel;
     int8_t tx_power_level;
 } sdc_hci_cmd_vs_dtm_transmitter_carrier_test_t;
-
-/** @brief DTM Test End with Transmitted Packet Count command parameter(s).
- *
- * This vendor specific command is used to stop any test which is in progress. The Num_Packets is an
- * unsigned number and contains the number of received packets if a receiver test is in progress,
- * or the number of transmitted packets if a transmitter test is in progress.
- *
- * It is functionally identical to the LE Test End command, except that it will return the number of
- * transmitted packets if a transmitter test is in progress, whereas the LE Test End command returns
- * 0x0000 in this case.
- *
- * Event(s) generated (unless masked away):
- *
- * When the command has completed, an HCI_Command_Complete event shall be generated.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    sdc_hci_vs_dtm_command_header_t header;
-} sdc_hci_cmd_vs_dtm_test_end_t;
-
-/** @brief DTM Test End with Transmitted Packet Count return parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    uint16_t num_packets;
-} sdc_hci_cmd_vs_dtm_test_end_return_t;
 
 /** @brief Set Low Latency Packet Mode command parameter(s). */
 typedef struct __PACKED __ALIGN(1)
@@ -804,7 +804,7 @@ typedef struct __PACKED __ALIGN(1)
     /** @brief The valid range is [0, 4095]. Default value is 2048. */
     uint16_t beta;
     /** @brief The lower limit of the RSSI golden range. The RSSI golden range is explained in Core
-     *         Specification, Vol 6, Part B, Section 5.1.17.1. Default value is -70 dBm.
+     *         Spec, Vol 6, Part B, Section 5.1.17.1. Default value is -70 dBm.
      */
     int8_t lower_limit;
     /** @brief The upper limit of the RSSI golden range. Default value is -30 dBm. */
@@ -1029,54 +1029,6 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t max_delay;
 } sdc_hci_cmd_vs_channel_reporting_enable_t;
 
-/** @brief Set TX power bounds for a connection command parameter(s).
- *
- * This command sets the lowest and highest local TX power of a single connection.
- *
- * The bounds limit the changes of the local TX power that the peer requests with
- * LL_POWER_CONTROL_REQ, and the changes caused by the APR received from the peer.
- * A requested TX power that is not available is rounded towards the bound, not beyond it.
- * The bounds do not pull a TX power that is outside them back within them. If the TX power is
- * above the upper bound, a request for more power is ignored, and a request for less power is
- * applied. Below the lower bound, it is the other way around.
- * The bounds do not limit the TX power that the host sets, and do not change the TX power when
- * the command is issued.
- *
- * The minimum and maximum power flags in LL_POWER_CONTROL_RSP and LL_POWER_CHANGE_IND report the
- * bounds. They are updated when this command is issued, without sending LL_POWER_CHANGE_IND.
- *
- * The values are in dBm and include the RF path compensation, like the TX power reported to the
- * host. To remove the bounds, set min_tx_power to -127 and max_tx_power to 127.
- * The bounds apply to all PHYs of the connection and are discarded when it is terminated.
- *
- * If no supported TX power level is within the bounds, the controller returns the error code
- * Unsupported Feature or Parameter Value (0x11).
- *
- * In order to use this command, @ref sdc_support_le_power_control_ext must be called.
- * Otherwise, the controller returns the Command Disallowed error.
- *
- * Event(s) generated (unless masked away):
- *
- * When the command has completed, an HCI_Command_Complete event shall be generated.
- */
-typedef struct __PACKED __ALIGN(1)
-{
-    sdc_hci_vs_power_control_ext_command_header_t header;
-    /** @brief Connection handle of the connection to set the bounds for. */
-    uint16_t conn_handle;
-    /** @brief Lowest TX power in dBm. Must not be greater than max_tx_power. */
-    int8_t min_tx_power;
-    /** @brief Highest TX power in dBm. */
-    int8_t max_tx_power;
-} sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_t;
-
-/** @brief Set TX power bounds for a connection return parameter(s). */
-typedef struct __PACKED __ALIGN(1)
-{
-    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
-    uint8_t sub_opcode;
-} sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_return_t;
-
 /** @brief Power Control Response Report enable command parameter(s).
  *
  * This vendor specific command is used to enable or disable generation of
@@ -1136,7 +1088,7 @@ typedef struct __PACKED __ALIGN(1)
     /** @brief The valid range is [0, 4095]. */
     uint16_t beta;
     /** @brief The lower limit of the RSSI golden range. The RSSI golden range is explained in Core
-     *         Specification, Vol 6, Part B, Section 5.1.17.1.
+     *         Spec, Vol 6, Part B, Section 5.1.17.1.
      */
     int8_t lower_limit;
     /** @brief The upper limit of the RSSI golden range. */
@@ -1169,14 +1121,62 @@ typedef struct __PACKED __ALIGN(1)
     uint8_t sub_opcode;
 } sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_return_t;
 
+/** @brief Set TX power bounds for a connection command parameter(s).
+ *
+ * This command sets the lowest and highest local TX power of a single connection.
+ *
+ * The bounds limit the changes of the local TX power that the peer requests with
+ * LL_POWER_CONTROL_REQ, and the changes caused by the APR received from the peer.
+ * A requested TX power that is not available is rounded towards the bound, not beyond it.
+ * The bounds do not pull a TX power that is outside them back within them. If the TX power is
+ * above the upper bound, a request for more power is ignored, and a request for less power is
+ * applied. Below the lower bound, it is the other way around.
+ * The bounds do not limit the TX power that the host sets, and do not change the TX power when
+ * the command is issued.
+ *
+ * The minimum and maximum power flags in LL_POWER_CONTROL_RSP and LL_POWER_CHANGE_IND report the
+ * bounds. They are updated when this command is issued, without sending LL_POWER_CHANGE_IND.
+ *
+ * The values are in dBm and include the RF path compensation, like the TX power reported to the
+ * host. To remove the bounds, set min_tx_power to -127 and max_tx_power to 127.
+ * The bounds apply to all PHYs of the connection and are discarded when it is terminated.
+ *
+ * If no supported TX power level is within the bounds, the controller returns the error code
+ * Unsupported Feature or Parameter Value (0x11).
+ *
+ * In order to use this command, @ref sdc_support_le_power_control_ext must be called.
+ * Otherwise, the controller returns the Command Disallowed error.
+ *
+ * Event(s) generated (unless masked away):
+ *
+ * When the command has completed, an HCI_Command_Complete event shall be generated.
+ */
+typedef struct __PACKED __ALIGN(1)
+{
+    sdc_hci_vs_power_control_ext_command_header_t header;
+    /** @brief Connection handle of the connection to set the bounds for. */
+    uint16_t conn_handle;
+    /** @brief Lowest TX power in dBm. Must not be greater than max_tx_power. */
+    int8_t min_tx_power;
+    /** @brief Highest TX power in dBm. */
+    int8_t max_tx_power;
+} sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_t;
+
+/** @brief Set TX power bounds for a connection return parameter(s). */
+typedef struct __PACKED __ALIGN(1)
+{
+    /** @brief Command sub-opcode. @ref sdc_hci_vs_power_control_ext_command_opcode. */
+    uint8_t sub_opcode;
+} sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_return_t;
+
 /** @brief VS Hidden Vs Dtm Command command parameter(s). */
 typedef struct __PACKED __ALIGN(1)
 {
     /** @brief Command parameters (union of all sub-command parameter structs). */
     union __PACKED __ALIGN(1) {
         sdc_hci_vs_dtm_command_header_t header;
-        sdc_hci_cmd_vs_dtm_transmitter_carrier_test_t transmitter_carrier_test;
         sdc_hci_cmd_vs_dtm_test_end_t test_end;
+        sdc_hci_cmd_vs_dtm_transmitter_carrier_test_t transmitter_carrier_test;
     } command_parameters;
 } sdc_hci_cmd_vs_dtm_command_t;
 
@@ -1186,9 +1186,9 @@ typedef struct __PACKED __ALIGN(1)
     /** @brief Command parameters (union of all sub-command parameter structs). */
     union __PACKED __ALIGN(1) {
         sdc_hci_vs_power_control_ext_command_header_t header;
-        sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_t set_conn_tx_power_bounds;
         sdc_hci_cmd_vs_power_control_ext_rsp_report_enable_t rsp_report_enable;
         sdc_hci_cmd_vs_power_control_ext_set_conn_request_params_t set_conn_request_params;
+        sdc_hci_cmd_vs_power_control_ext_set_conn_tx_power_bounds_t set_conn_tx_power_bounds;
     } command_parameters;
 } sdc_hci_cmd_vs_power_control_ext_command_t;
 
@@ -1928,7 +1928,7 @@ uint8_t sdc_hci_cmd_vs_min_val_of_max_acl_tx_payload_set(const sdc_hci_cmd_vs_mi
  * the transmitter and receiver:
  * CIS_reference_anchor_point = tx_time_stamp + CIG_Sync_Delay - CIS_Sync_Delay
  * BIG_reference_anchor_point = tx_time_stamp + PTO * ISO_Interval
- * See also Core Specification, Vol 6, Part G, Section 3.
+ * See also Core Spec, Vol 6, Part G, Section 3.
  *
  * If the Host issues this command with a connection handle that does not exist,
  * or the connection handle is not associated with a CIS or BIS, the Controller
@@ -2154,7 +2154,7 @@ uint8_t sdc_hci_cmd_vs_set_event_start_task(const sdc_hci_cmd_vs_set_event_start
  * sdc_hci_subevent_vs_conn_anchor_point_update_report_t.
  *
  * When enabled, the controller will start producing reports for all ACL connections whenever
- * a connection anchor point is updated. See Core Specification, Vol 6, Part B, Section 4.5.1.
+ * a connection anchor point is updated. See Core Spec, Vol 6, Part B, Section 4.5.1.
  *
  * This event is generated every connection interval.
  * For peripheral connections, the generation of this event is skipped if no packet from the
@@ -2336,7 +2336,7 @@ __deprecated uint8_t sdc_hci_cmd_vs_transmitter_carrier_test(const sdc_hci_cmd_v
  *
  * When the Enable parameter is set to 0x01, the Peripheral shall report channel
  * classification information by initiating the Channel Classification Reporting
- * procedure (see Core Specification, Vol 6, Part B, Section 5.1.22). When the
+ * procedure (see Core Spec, Vol 6, Part B, Section 5.1.22). When the
  * Enable parameter is set to 0x00, the Peripheral shall not send channel
  * classification information.
  *

@@ -684,7 +684,7 @@ typedef struct __PACKED __ALIGN(1)
 
 /** @brief LE features.
  *
- * See Core Specification, Vol 6, Part B, Section 4.6
+ * See Core Spec, Vol 6, Part B, Section 4.6
  */
 typedef struct __PACKED __ALIGN(1)
 {
@@ -2972,7 +2972,7 @@ typedef struct __PACKED __ALIGN(1)
 /** @brief LE Read Supported States return parameter(s). */
 typedef struct __PACKED __ALIGN(1)
 {
-    /** @brief See the table in Core Specification, Vol 4, Part E, Section 7.8.27. */
+    /** @brief See the table in Core Spec, Vol 4, Part E, Section 7.8.27. */
     uint8_t le_states[8];
 } sdc_hci_cmd_le_read_supported_states_return_t;
 
