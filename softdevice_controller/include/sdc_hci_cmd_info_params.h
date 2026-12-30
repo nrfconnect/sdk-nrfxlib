@@ -119,7 +119,7 @@ typedef struct __PACKED __ALIGN(1)
 
 /** @brief Supported HCI commands.
  *
- * See Core Specification, Vol 4, Part E, Section 6.27
+ * See Core Spec, Vol 4, Part E, Section 6.27
  */
 typedef struct __PACKED __ALIGN(1)
 {

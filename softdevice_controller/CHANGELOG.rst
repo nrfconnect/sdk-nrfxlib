@@ -117,6 +117,9 @@ Bug fixes
 * Fixed an issue where the controller, acting as a peripheral, did not release the CIS and CIG contexts if the ACL connection was terminated after the LE CIS Request event was raised, but before the CIS was established.
   Once all contexts were used up, the controller rejected new CIS requests with the error code Memory Capacity Exceeded (0x07) until it was reset.
   The controller now raises an LE CIS Established event with the ACL termination reason as status for such a CIS. (DRGN-30462)
+* Fixed two asserts that could occur when the :kconfig:option:`CONFIG_BT_CTLR_SDC_ALLOW_PARALLEL_SCANNING_AND_INITIATING` Kconfig option was enabled and the initiator used the same scan parameters as the ongoing scanner.
+  One could occur when the host sent the LE Create Connection Cancel command after the connection had been established, but before the host had received the LE Connection Complete event.
+  The other could occur when the host disabled scanning shortly after sending the LE Create Connection command. (DRGN-30633)
 
 nRF Connect SDK v3.4.3
 **********************
